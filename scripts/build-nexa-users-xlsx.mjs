@@ -29,6 +29,8 @@ const USER_HEADERS = [
   ['email', 'Email'],
   ['phone', 'Phone'],
   ['country', 'Country'],
+  ['region', 'Region'],
+  ['city', 'City'],
   ['referral_code', 'Referral Code'],
   ['wallet_address', 'Wallet Address'],
   ['joined_at', 'Joined At'],

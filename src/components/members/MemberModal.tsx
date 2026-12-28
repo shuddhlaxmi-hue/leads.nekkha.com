@@ -2,7 +2,7 @@ import type { DatasetId } from '@/lib/db';
 import { getMember, getAncestors, getDownline, PAGE_SIZE } from '@/lib/views';
 import { fmtDate } from '@/lib/format';
 import { hrefFor, curSym, type QueryParams } from './shared';
-import { StatRow, Count, Fiat, PhoneCell, moneyCls, cntCls, CrossTag, fiatText, hasBought, FiatStack, FIELD_HINTS } from './bits';
+import { StatRow, Count, Fiat, PhoneCell, moneyCls, cntCls, CrossTag, fiatText, hasBought, FiatStack, FIELD_HINTS, locText } from './bits';
 import { MailIcon } from './icons';
 import { MemberCard } from './MemberCard';
 import { NexaOrdersHistory, NexaStats } from './NexaExtras';
@@ -29,7 +29,7 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
           <div>
             <div className="mtitle">{m.name || '—'} <CrossTag m={m} /> <span className="uid">{m._id}</span></div>
             <div className="msub">
-              {m.country} · Level {m.depth} · Joined <span className="dt">{fmtDate(m.registered_at)}</span> · Activated <span className="dt">{fmtDate(m.activated_at)}</span>
+              {locText(m)} · Level {m.depth} · Joined <span className="dt">{fmtDate(m.registered_at)}</span> · Activated <span className="dt">{fmtDate(m.activated_at)}</span>
             </div>
             <div className="msub"><PhoneCell m={m} /></div>
             {m.email && <a className="eml" href={`mailto:${m.email}`}><MailIcon />{m.email}</a>}

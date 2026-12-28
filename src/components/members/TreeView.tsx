@@ -1,8 +1,8 @@
 import type { DatasetId, Member } from '@/lib/db';
 import { getMember, getDownlineTree, type DownlineTree } from '@/lib/views';
-import { fmtPhone, telHref, waHref } from '@/lib/format';
+import { fmtPhoneMasked, telHref, waHref } from '@/lib/format';
 import { hrefFor, type QueryParams } from './shared';
-import { PhoneCell, fiatText } from './bits';
+import { PhoneCell, fiatText, locText } from './bits';
 import TreeChart, { type TreeDatum } from './TreeChart';
 
 const MAX_DEPTH = 10;
@@ -35,7 +35,7 @@ function toDatum(node: Member, tree: DownlineTree, base: QueryParams, rel: numbe
       net: node.network_size.toLocaleString('en-IN'),
       inv: fiatText(node.dataset, node.investment_cents, node.bought_usdt_cents, node.bought_npr_cents),
       turn: fiatText(node.dataset, node.turnover_cents, node.turnover_usdt_cents, node.turnover_npr_cents),
-      phone: node.mobile ? fmtPhone(node.country, node.mobile) : '',
+      phone: node.mobile ? fmtPhoneMasked(node.country, node.mobile) : '',
       tel: node.mobile ? telHref(node.country, node.mobile) : '',
       wa: node.mobile ? waHref(node.country, node.mobile) : '',
       // card click → member detail popup (ms cleared → General Overview)
@@ -58,7 +58,7 @@ export async function TreePopup({ p, dataset }: { p: QueryParams; dataset: Datas
           <div className="tpop-head">
             <div>
               <div className="mtitle">{m.name || '—'} <span className="uid">{m._id}</span></div>
-              <div className="msub">{m.country} · Level {m.depth}</div>
+              <div className="msub">{locText(m)} · Level {m.depth}</div>
             </div>
             <a className="x big" href={hrefFor(p, { t: undefined })}>✕</a>
           </div>
@@ -76,7 +76,7 @@ export async function TreePopup({ p, dataset }: { p: QueryParams; dataset: Datas
           <div>
             <div className="mtitle">{m.name || '—'} <span className="uid">{m._id}</span></div>
             <div className="msub">
-              {m.country} · Level {m.depth} · <span className="acc">{m.direct_count.toLocaleString('en-IN')} directs</span> · <span className="acc">{m.network_size.toLocaleString('en-IN')} network</span>
+              {locText(m)} · Level {m.depth} · <span className="acc">{m.direct_count.toLocaleString('en-IN')} directs</span> · <span className="acc">{m.network_size.toLocaleString('en-IN')} network</span>
             </div>
             <div className="msub"><PhoneCell m={m} /></div>
           </div>

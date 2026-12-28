@@ -59,6 +59,8 @@ export type Member = {
   network_earners: number;
 
   // ---- optional nexamarket extras (absent on nexamine docs) ----
+  region?: string | null;
+  city?: string | null;
   username?: string | null;
   referral_code?: string | null;
   wallet_address?: string | null;

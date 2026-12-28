@@ -1,7 +1,7 @@
 import type { Member } from '@/lib/db';
 import { fmtMoney, fmtDate } from '@/lib/format';
 import { hrefFor, curSym, type QueryParams } from './shared';
-import { PhoneCell, moneyCls, cntCls, nexaCls, CrossTag, fiatText, FiatStack, FIELD_HINTS } from './bits';
+import { PhoneCell, moneyCls, cntCls, nexaCls, CrossTag, fiatText, FiatStack, FIELD_HINTS, locText } from './bits';
 import { Hint } from '../fields';
 import { MailIcon } from './icons';
 import type { ReactNode } from 'react';
@@ -30,7 +30,7 @@ export function MemberCard({ m, p }: { m: Member; p: QueryParams }) {
       <div className="mc-head">
         <a className="mlink" href={hrefFor(p, { m: m._id, ms: undefined, mp: undefined })}>
           <div className="nm">{m.name || '—'} <CrossTag m={m} /></div>
-          <div className="uid">{m._id} · {m.country} · L{m.depth}</div>
+          <div className="uid" title={m._id}>{m._id.slice(0, 8)}… · {locText(m)} · L{m.depth}</div>
         </a>
         <PhoneCell m={m} />
       </div>

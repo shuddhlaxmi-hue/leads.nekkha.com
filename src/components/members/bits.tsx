@@ -1,5 +1,5 @@
 import type { Member } from '@/lib/db';
-import { fmtMoney, fmtPhone, telHref, waHref } from '@/lib/format';
+import { fmtMoney, fmtPhone, fmtPhoneMasked, telHref, waHref } from '@/lib/format';
 import { hrefFor, type QueryParams } from './shared';
 import { PhoneIcon, WaIcon, MailIcon } from './icons';
 import { Hint } from '../fields';
@@ -123,11 +123,16 @@ export const FIELD_HINTS: Record<string, string> = {
   wd_rejected: 'Rejected withdrawal requests ka amount.',
 };
 
+// "Maharashtra, India" — region + country (nexamarket only has region)
+export function locText(m: Member): string {
+  return [m.region, m.country].filter(Boolean).join(', ');
+}
+
 export function PhoneCell({ m }: { m: Member }) {
   return (
     <div className="phone">
       <a className="tel" href={telHref(m.country, m.mobile)} title={`Call ${fmtPhone(m.country, m.mobile)}`}>
-        <PhoneIcon /> {fmtPhone(m.country, m.mobile)}
+        <PhoneIcon /> {fmtPhoneMasked(m.country, m.mobile)}
       </a>
       <a className="ic wa" href={waHref(m.country, m.mobile)} target="_blank" rel="noreferrer" title="WhatsApp"><WaIcon /></a>
       {m.email ? (

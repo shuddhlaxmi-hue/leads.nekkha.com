@@ -55,6 +55,8 @@ export async function importNexaUsers(jsonPath, { uri = MONGODB_URI, tag = true 
     email: u.email || null,
     mobile: u.phone ?? '',
     country: u.country ?? '',
+    region: u.region ?? null,
+    city: u.city ?? null,
     referral_code: u.referral_code,
     wallet_address: u.wallet_address,
     blocked: !!u.blocked,

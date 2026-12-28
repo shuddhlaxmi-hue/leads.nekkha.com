@@ -102,6 +102,14 @@ export function fmtPhone(country: string, mobile: string): string {
   return code ? `+${code} ${digits}` : `+${digits}`;
 }
 
+// Masked form: "+91 •••••8981" — number hidden, dial code + last 4 kept
+export function fmtPhoneMasked(country: string, mobile: string): string {
+  const digits = mobile.replace(/[^0-9]/g, '');
+  const code = dialCode(country, mobile);
+  const tail = digits.slice(-4);
+  return code ? `+${code} •••••${tail}` : `+•••••${tail}`;
+}
+
 export function telHref(country: string, mobile: string): string {
   const digits = mobile.replace(/[^0-9]/g, '');
   return `tel:+${dialCode(country, mobile)}${digits}`;
