@@ -49,7 +49,7 @@ Internal analytics dashboard for the NEXA Mine member tree. Read-only; data is a
 | Rendering | Server Components + `force-dynamic`; Suspense-keyed results area |
 | DB | MongoDB via `mongodb` driver — local docker `zoom_mongo`, db `leads_nekkha`. **Two dedicated collections**: `nexamine_members` (static xlsx import) + `nexamarket_members` (6h API sync). Vercel = `MONGODB_URI` |
 | Styling | Plain CSS in `globals.css` — no framework, no styled-components |
-| Import | `scripts/import-xlsx.mjs` (xlsx → `nexamine_members`) · `scripts/sync-nexamarket.mjs` (nexa.market API → xlsx → `nexamarket_members`, every 6h via cron) |
+| Import | `scripts/import-xlsx.mjs` (xlsx → `nexamine_members`) · `scripts/sync-nexamarket.mjs` (nexa.market API → xlsx → `nexamarket_members`, every 6h via cron — **onboarded users only**) |
 | Tests | **No test runner** — verification is curl + `tsc` + build (see Verification) |
 
 ---
