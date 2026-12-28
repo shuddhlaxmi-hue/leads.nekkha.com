@@ -17,6 +17,28 @@ export function Money({ cents, prefix = '$' }: { cents: number; prefix?: string 
   return cents > 0 ? <span className="pos">{prefix}{fmtMoney(cents)}</span> : <span className="dim">—</span>;
 }
 
+// NexaMarket bought amounts span INR + USDT + NPR — the shared *_cents fields
+// carry INR only, so composed display joins the non-zero currency parts:
+// "₹1,100 + 120 USDT (+ NPR 500)". Nexamine docs keep the plain $ amount.
+export function fiatText(dataset: string, inrCents: number, usdtCents = 0, nprCents = 0): string {
+  if (dataset !== 'nexamarket') return inrCents > 0 ? `$${fmtMoney(inrCents)}` : '0';
+  const parts: string[] = [];
+  if (inrCents > 0) parts.push(`₹${fmtMoney(inrCents)}`);
+  if (usdtCents > 0) parts.push(`${fmtMoney(usdtCents)} USDT`);
+  if (nprCents > 0) parts.push(`NPR ${fmtMoney(nprCents)}`);
+  return parts.join(' + ') || '0';
+}
+
+export function Fiat({ m, inr, usdt = 0, npr = 0 }: { m: Member; inr: number; usdt?: number; npr?: number }) {
+  const t = fiatText(m.dataset, inr, usdt, npr);
+  return t === '0' ? <span className="dim">—</span> : <span className="pos">{t}</span>;
+}
+
+// true if the member bought in ANY currency (a USDT-only buyer has
+// investment_cents = 0 and must not render as "0 invested")
+export const hasBought = (m: Member) =>
+  m.investment_cents > 0 || (m.bought_usdt_cents ?? 0) > 0 || (m.bought_npr_cents ?? 0) > 0;
+
 export function Stat({ label, value, cls }: { label: string; value: string; cls?: string }) {
   return (
     <div className="mstat">

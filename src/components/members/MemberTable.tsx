@@ -1,8 +1,8 @@
 import type { Member } from '@/lib/db';
 import { getDataset } from '@/lib/db';
-import { fmtMoney, fmtDate } from '@/lib/format';
+import { fmtDate } from '@/lib/format';
 import { hrefFor, curSym, type QueryParams } from './shared';
-import { Count, Money, PhoneCell, MemberName } from './bits';
+import { Count, Fiat, PhoneCell, MemberName, fiatText, hasBought } from './bits';
 
 export function SortTh({ k, label, p, num }: { k: string; label: string; p: QueryParams; num?: boolean }) {
   const active = p.sort === k;
@@ -33,7 +33,7 @@ export function MainTable({ rows, p, start }: { rows: Member[]; p: QueryParams; 
             <SortTh k="earn_dir" label="Dir. Earners" p={p} num />
             <SortTh k="earn_net" label="Net. Earners" p={p} num />
             <SortTh k="network" label="Network" p={p} num />
-            <SortTh k="netinv" label={`Net Inv. ${cur}`} p={p} num />
+            <SortTh k="netinv" label={`Net Inv.${getDataset(p.tab) === 'nexamarket' ? '' : ` ${cur}`}`} p={p} num />
             <SortTh k="depth" label="Depth" p={p} num />
             <SortTh k="joined" label="Joined" p={p} />
             <SortTh k="activated" label="Activated" p={p} />
@@ -46,26 +46,28 @@ export function MainTable({ rows, p, start }: { rows: Member[]; p: QueryParams; 
               <td className="m-name"><MemberName m={m} p={p} /></td>
               <td><PhoneCell m={m} /></td>
               <td className="num">
-                {m.investment_cents > 0
-                  ? <span className="badge inv">{curSym(m.dataset)}{fmtMoney(m.investment_cents)}</span>
+                {hasBought(m)
+                  ? <span className="badge inv">{fiatText(m.dataset, m.investment_cents, m.bought_usdt_cents, m.bought_npr_cents)}</span>
                   : <span className="badge noinv">0</span>}
               </td>
-              <td className="num"><Money cents={m.turnover_cents} prefix={curSym(m.dataset)} /></td>
+              <td className="num"><Fiat m={m} inr={m.turnover_cents} usdt={m.turnover_usdt_cents} npr={m.turnover_npr_cents} /></td>
               <td className="num"><Count n={m.direct_count} /></td>
               <td className="num">
                 {m.direct_investors > 0
-                  ? <><span className="acc">{m.direct_investors}</span> · <span className="pos">{curSym(m.dataset)}{fmtMoney(m.direct_investment_cents)}</span></>
+                  ? <><span className="acc">{m.direct_investors}</span> · <span className="pos">{fiatText(m.dataset, m.direct_investment_cents, m.direct_bought_usdt_cents, m.direct_bought_npr_cents)}</span></>
                   : <span className="dim">—</span>}
               </td>
               <td className="num">
                 {m.indirect_investors > 0
-                  ? <><span className="acc">{m.indirect_investors}</span> · <span className="pos">{curSym(m.dataset)}{fmtMoney(m.indirect_investment_cents)}</span></>
+                  ? <><span className="acc">{m.indirect_investors}</span> · <span className="pos">{fiatText(m.dataset, m.indirect_investment_cents,
+                      (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0),
+                      (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0))}</span></>
                   : <span className="dim">—</span>}
               </td>
               <td className="num"><Count n={m.direct_earners} /></td>
               <td className="num"><Count n={m.network_earners} /></td>
               <td className="num"><Count n={m.network_size} /></td>
-              <td className="num"><Money cents={m.network_investment_cents} prefix={curSym(m.dataset)} /></td>
+              <td className="num"><Fiat m={m} inr={m.network_investment_cents} usdt={m.network_bought_usdt_cents} npr={m.network_bought_npr_cents} /></td>
               <td className="num"><Count n={m.subtree_depth} /></td>
               <td className="dt">{fmtDate(m.registered_at)}</td>
               <td className="dt">{fmtDate(m.activated_at)}</td>

@@ -1,7 +1,7 @@
 import type { Member } from '@/lib/db';
 import { fmtMoney, fmtDate } from '@/lib/format';
 import { hrefFor, curSym, type QueryParams } from './shared';
-import { PhoneCell, moneyCls, cntCls, CrossTag } from './bits';
+import { PhoneCell, moneyCls, cntCls, CrossTag, fiatText } from './bits';
 import { MailIcon } from './icons';
 
 const fmtNexa = (n?: number) => (n ?? 0).toLocaleString('en-IN');
@@ -56,16 +56,25 @@ export function MemberCard({ m, p }: { m: Member; p: QueryParams }) {
         <div className="mcol">
           <div className="mgrp">
             <div className="mgh">Money</div>
-            {cell('Invested', `${cur}${fmtMoney(m.investment_cents)}`, moneyCls(m.investment_cents))}
-            {cell('Turnover', `${cur}${fmtMoney(m.turnover_cents)}`, moneyCls(m.turnover_cents))}
-            {cell('Net gain', `${m.net_gain_cents >= 0 ? '+' : '−'}${cur}${fmtMoney(Math.abs(m.net_gain_cents))}`, moneyCls(m.net_gain_cents))}
+            {cell('Invested', fiatText(m.dataset, m.investment_cents, m.bought_usdt_cents, m.bought_npr_cents),
+              moneyCls(m.investment_cents + (m.bought_usdt_cents ?? 0) + (m.bought_npr_cents ?? 0)))}
+            {cell('Turnover', fiatText(m.dataset, m.turnover_cents, m.turnover_usdt_cents, m.turnover_npr_cents),
+              moneyCls(m.turnover_cents + (m.turnover_usdt_cents ?? 0) + (m.turnover_npr_cents ?? 0)))}
+            {cell('Net gain', `${m.net_gain_cents >= 0 ? '+' : '−'}${fiatText(m.dataset, Math.abs(m.net_gain_cents), m.network_bought_usdt_cents, m.network_bought_npr_cents)}`,
+              moneyCls(m.net_gain_cents))}
           </div>
           <div className="mgrp">
-            <div className="mgh">Downline {cur}</div>
-            {cell('Direct inv.', `${cur}${fmtMoney(m.direct_investment_cents)}`, moneyCls(m.direct_investment_cents))}
-            {cell('Indirect inv.', `${cur}${fmtMoney(m.indirect_investment_cents)}`, moneyCls(m.indirect_investment_cents))}
-            {cell('Network inv.', `${cur}${fmtMoney(m.network_investment_cents)}`, moneyCls(m.network_investment_cents))}
-            {cell('Directs turnover', `${cur}${fmtMoney(m.directs_turnover_cents)}`, moneyCls(m.directs_turnover_cents))}
+            <div className="mgh">Downline{isNexa ? '' : ` ${cur}`}</div>
+            {cell('Direct inv.', fiatText(m.dataset, m.direct_investment_cents, m.direct_bought_usdt_cents, m.direct_bought_npr_cents),
+              moneyCls(m.direct_investment_cents + (m.direct_bought_usdt_cents ?? 0) + (m.direct_bought_npr_cents ?? 0)))}
+            {cell('Indirect inv.', fiatText(m.dataset, m.indirect_investment_cents,
+                (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0),
+                (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0)),
+              moneyCls(m.indirect_investment_cents + (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0) + (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0)))}
+            {cell('Network inv.', fiatText(m.dataset, m.network_investment_cents, m.network_bought_usdt_cents, m.network_bought_npr_cents),
+              moneyCls(m.network_investment_cents + (m.network_bought_usdt_cents ?? 0) + (m.network_bought_npr_cents ?? 0)))}
+            {cell('Directs turnover', fiatText(m.dataset, m.directs_turnover_cents, m.directs_turnover_usdt_cents, m.directs_turnover_npr_cents),
+              moneyCls(m.directs_turnover_cents + (m.directs_turnover_usdt_cents ?? 0) + (m.directs_turnover_npr_cents ?? 0)))}
           </div>
           {isNexa && (
             <>

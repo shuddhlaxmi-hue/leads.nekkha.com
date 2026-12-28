@@ -1,8 +1,8 @@
 import type { DatasetId, Member } from '@/lib/db';
 import { getMember, getDownlineTree, type DownlineTree } from '@/lib/views';
-import { fmtMoney, fmtPhone, telHref, waHref } from '@/lib/format';
-import { hrefFor, curSym, type QueryParams } from './shared';
-import { PhoneCell } from './bits';
+import { fmtPhone, telHref, waHref } from '@/lib/format';
+import { hrefFor, type QueryParams } from './shared';
+import { PhoneCell, fiatText } from './bits';
 import TreeChart, { type TreeDatum } from './TreeChart';
 
 const MAX_DEPTH = 10;
@@ -33,9 +33,8 @@ function toDatum(node: Member, tree: DownlineTree, base: QueryParams, rel: numbe
       rel,
       directs: node.direct_count.toLocaleString('en-IN'),
       net: node.network_size.toLocaleString('en-IN'),
-      cur: curSym(node.dataset),
-      inv: fmtMoney(node.investment_cents),
-      turn: fmtMoney(node.turnover_cents),
+      inv: fiatText(node.dataset, node.investment_cents, node.bought_usdt_cents, node.bought_npr_cents),
+      turn: fiatText(node.dataset, node.turnover_cents, node.turnover_usdt_cents, node.turnover_npr_cents),
       phone: node.mobile ? fmtPhone(node.country, node.mobile) : '',
       tel: node.mobile ? telHref(node.country, node.mobile) : '',
       wa: node.mobile ? waHref(node.country, node.mobile) : '',

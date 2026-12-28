@@ -69,9 +69,18 @@ export type Member = {
   total_orders?: number;
   paid_orders?: number;
   rejected_orders?: number;
+  bought_inr_cents?: number;
   bought_npr_cents?: number;
   bought_usdt_cents?: number;
   bought_usdc_cents?: number;
+  turnover_usdt_cents?: number;
+  turnover_npr_cents?: number;
+  directs_turnover_usdt_cents?: number;
+  directs_turnover_npr_cents?: number;
+  direct_bought_npr_cents?: number;
+  direct_bought_usdt_cents?: number;
+  network_bought_npr_cents?: number;
+  network_bought_usdt_cents?: number;
   nexa_bought?: number;
   nexa_total?: number;
   nexa_income_paid?: number;

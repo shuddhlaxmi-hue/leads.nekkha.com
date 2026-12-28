@@ -1,9 +1,9 @@
 import { DATASETS, getDataset, type DatasetId } from '@/lib/db';
 import { runQuery, datasetStats, SORTS, PAGE_SIZE, type QueryParams } from '@/lib/views';
-import { fmtMoney } from '@/lib/format';
 import { Suspense } from 'react';
 import { NavInterceptor, TabsScroller } from '@/components/nav-client';
 import { hrefFor, VIEWS, viewOn, viewPatch, FILTER_KEYS, filterLabel, curSym } from '@/components/members/shared';
+import { fiatText } from '@/components/members/bits';
 import { SearchIcon, FilterIcon } from '@/components/members/icons';
 import { MainTable } from '@/components/members/MemberTable';
 import { MemberCard } from '@/components/members/MemberCard';
@@ -59,8 +59,8 @@ async function Results({ p, dataset }: { p: QueryParams; dataset: DatasetId }) {
             <span className="acc">{stats.members.toLocaleString('en-IN')}</span> members{' · '}
             <span className="pos">{stats.investors.toLocaleString('en-IN')}</span> investors{' · '}
             <span className="dt">{res.countries.length}</span> countries{' · '}
-            <span className="pos">{curSym(dataset)}{fmtMoney(stats.total_inv)}</span> invested{' · '}
-            <span className="acc">{curSym(dataset)}{fmtMoney(stats.total_turn)}</span> turnover
+            <span className="pos">{fiatText(dataset, stats.total_inv, stats.total_inv_usdt, stats.total_inv_npr)}</span> invested{' · '}
+            <span className="acc">{fiatText(dataset, stats.total_turn, stats.total_turn_usdt, stats.total_turn_npr)}</span> turnover
           </span>
         ))}
       </div></div>

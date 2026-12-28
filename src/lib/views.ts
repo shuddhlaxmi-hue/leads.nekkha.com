@@ -91,15 +91,46 @@ export function buildFilter(dataset: DatasetId, p: QueryParams): Filter<Member> 
     f.$or = [{ name: re }, { _id: re }, { mobile: re }, { email: re }];
   }
   const seg = p.seg;
-  if (seg === 'investors') op(f, 'investment_cents', { $gt: 0 });
-  if (seg === 'earners') op(f, 'turnover_cents', { $gt: 0 });
+  // nexamarket bought amounts span INR + USDT + NPR — the shared money fields
+  // are INR-only, so "bought" segments must OR across the currency fields
+  const and = (cond: Record<string, unknown>) => {
+    const r = f as Record<string, unknown>;
+    r.$and = [...((r.$and as unknown[]) ?? []), cond];
+  };
+  const isNexa = dataset === 'nexamarket';
+  const anyBought: Record<string, unknown> = {
+    $or: [
+      { investment_cents: { $gt: 0 } },
+      { bought_usdt_cents: { $gt: 0 } },
+      { bought_npr_cents: { $gt: 0 } },
+    ],
+  };
+  const anyTurn: Record<string, unknown> = {
+    $or: [
+      { turnover_cents: { $gt: 0 } },
+      { turnover_usdt_cents: { $gt: 0 } },
+      { turnover_npr_cents: { $gt: 0 } },
+    ],
+  };
+  const noBought: Record<string, unknown> = {
+    investment_cents: 0,
+    bought_usdt_cents: 0,
+    bought_npr_cents: 0,
+  };
+  const noTurn: Record<string, unknown> = {
+    turnover_cents: 0,
+    turnover_usdt_cents: 0,
+    turnover_npr_cents: 0,
+  };
+  if (seg === 'investors') isNexa ? and(anyBought) : op(f, 'investment_cents', { $gt: 0 });
+  if (seg === 'earners') isNexa ? and(anyTurn) : op(f, 'turnover_cents', { $gt: 0 });
   if (seg === 'zero_earned') {
-    f.investment_cents = 0;
-    op(f, 'turnover_cents', { $gt: 0 });
+    if (isNexa) { and(noBought); and(anyTurn); }
+    else { f.investment_cents = 0; op(f, 'turnover_cents', { $gt: 0 }); }
   }
   if (seg === 'zero_nothing') {
-    f.investment_cents = 0;
-    f.turnover_cents = 0;
+    if (isNexa) { and(noBought); and(noTurn); }
+    else { f.investment_cents = 0; f.turnover_cents = 0; }
   }
   if (seg === 'earns_no_buy') (f as Record<string, unknown>).earns_no_buy = true;
   if (seg === 'bought_no_referral') (f as Record<string, unknown>).bought_no_referral = true;
@@ -193,24 +224,59 @@ export async function datasetStats(dataset: DatasetId) {
       members: number;
       investors: number;
       total_inv: number;
+      total_inv_usdt: number;
+      total_inv_npr: number;
       root_turn: number;
+      root_turn_usdt: number;
+      root_turn_npr: number;
     }>([
       { $match: { dataset } },
       {
         $group: {
           _id: null,
           members: { $sum: 1 },
-          investors: { $sum: { $cond: [{ $gt: ['$investment_cents', 0] }, 1, 0] } },
+          investors: {
+            $sum: {
+              $cond: [
+                {
+                  $or: [
+                    { $gt: ['$investment_cents', 0] },
+                    { $gt: ['$bought_usdt_cents', 0] },
+                    { $gt: ['$bought_npr_cents', 0] },
+                  ],
+                },
+                1,
+                0,
+              ],
+            },
+          },
           total_inv: { $sum: '$investment_cents' },
+          total_inv_usdt: { $sum: '$bought_usdt_cents' },
+          total_inv_npr: { $sum: '$bought_npr_cents' },
           root_turn: {
             $sum: { $cond: [{ $eq: ['$parent_id', null] }, '$turnover_cents', 0] },
+          },
+          root_turn_usdt: {
+            $sum: { $cond: [{ $eq: ['$parent_id', null] }, '$turnover_usdt_cents', 0] },
+          },
+          root_turn_npr: {
+            $sum: { $cond: [{ $eq: ['$parent_id', null] }, '$turnover_npr_cents', 0] },
           },
         },
       },
     ])
     .toArray();
-  if (!r) return { members: 0, investors: 0, total_inv: 0, total_turn: 0 };
-  return { members: r.members, investors: r.investors, total_inv: r.total_inv, total_turn: r.root_turn };
+  if (!r) return { members: 0, investors: 0, total_inv: 0, total_inv_usdt: 0, total_inv_npr: 0, total_turn: 0, total_turn_usdt: 0, total_turn_npr: 0 };
+  return {
+    members: r.members,
+    investors: r.investors,
+    total_inv: r.total_inv,
+    total_inv_usdt: r.total_inv_usdt,
+    total_inv_npr: r.total_inv_npr,
+    total_turn: r.root_turn,
+    total_turn_usdt: r.root_turn_usdt,
+    total_turn_npr: r.root_turn_npr,
+  };
 }
 
 export async function getMember(dataset: DatasetId, id: string) {

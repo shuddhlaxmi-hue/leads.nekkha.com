@@ -63,10 +63,14 @@ export async function importNexaUsers(jsonPath, { uri = MONGODB_URI, tag = true 
     activated_at: toDate(u.first_paid_order_at),
     parent_id: u.referred_by_id,
     depth: u.depth,
-    // buying → Member money fields (INR is the market's primary currency)
+    // buying → Member money fields (INR is the market's primary currency;
+    // USDT/NPR bought lives in the parallel *_usdt/_npr fields so display can
+    // compose multi-currency amounts)
     investment_cents: cents(u.bought_inr),
     turnover_cents: cents(u.bought_inr + u.network_bought_inr),
     net_gain_cents: cents(u.network_bought_inr),
+    turnover_usdt_cents: cents(u.bought_usdt + u.network_bought_usdt),
+    turnover_npr_cents: cents(u.bought_npr + u.network_bought_npr),
     // tree counts
     direct_count: u.direct_referrals,
     network_size: u.network_size,
@@ -155,16 +159,20 @@ export async function importNexaUsers(jsonPath, { uri = MONGODB_URI, tag = true 
         stack.push([node, true]);
         for (const k of kids) stack.push([k, false]);
       } else {
-        let dirEarn = 0, netEarn = 0, dirTurn = 0;
+        let dirEarn = 0, netEarn = 0, dirTurn = 0, dirTurnU = 0, dirTurnN = 0;
         for (const k of kids) {
           if (income(k) > 0) dirEarn += 1;
           netEarn += (income(k) > 0 ? 1 : 0) + k.network_earners;
           // turnover is cumulative per node — only children are disjoint
           dirTurn += k.turnover_cents;
+          dirTurnU += k.turnover_usdt_cents ?? 0;
+          dirTurnN += k.turnover_npr_cents ?? 0;
         }
         node.direct_earners = dirEarn;
         node.network_earners = netEarn;
         node.directs_turnover_cents = dirTurn;
+        node.directs_turnover_usdt_cents = dirTurnU;
+        node.directs_turnover_npr_cents = dirTurnN;
       }
     }
   }

@@ -1,8 +1,8 @@
 import type { DatasetId } from '@/lib/db';
 import { getMember, getAncestors, getDownline, PAGE_SIZE } from '@/lib/views';
-import { fmtMoney, fmtDate } from '@/lib/format';
+import { fmtDate } from '@/lib/format';
 import { hrefFor, curSym, type QueryParams } from './shared';
-import { Stat, Count, Money, PhoneCell, moneyCls, cntCls, CrossTag } from './bits';
+import { Stat, Count, Fiat, PhoneCell, moneyCls, cntCls, CrossTag, fiatText, hasBought } from './bits';
 import { MailIcon } from './icons';
 import { MemberCard } from './MemberCard';
 import { NexaOrdersHistory, NexaStats } from './NexaExtras';
@@ -99,16 +99,25 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
             <div className="mcol">
               <div className="mgrp">
                 <div className="mgh">Money</div>
-                <Stat label="Invested" value={`${cur}${fmtMoney(m.investment_cents)}`} cls={moneyCls(m.investment_cents)} />
-                <Stat label="Turnover" value={`${cur}${fmtMoney(m.turnover_cents)}`} cls={moneyCls(m.turnover_cents)} />
-                <Stat label="Net gain" value={`${m.net_gain_cents >= 0 ? '+' : '−'}${cur}${fmtMoney(Math.abs(m.net_gain_cents))}`} cls={moneyCls(m.net_gain_cents)} />
+                <Stat label="Invested" value={fiatText(dataset, m.investment_cents, m.bought_usdt_cents, m.bought_npr_cents)}
+                  cls={moneyCls(m.investment_cents + (m.bought_usdt_cents ?? 0) + (m.bought_npr_cents ?? 0))} />
+                <Stat label="Turnover" value={fiatText(dataset, m.turnover_cents, m.turnover_usdt_cents, m.turnover_npr_cents)}
+                  cls={moneyCls(m.turnover_cents + (m.turnover_usdt_cents ?? 0) + (m.turnover_npr_cents ?? 0))} />
+                <Stat label="Net gain" value={`${m.net_gain_cents >= 0 ? '+' : '−'}${fiatText(dataset, Math.abs(m.net_gain_cents), m.network_bought_usdt_cents, m.network_bought_npr_cents)}`}
+                  cls={moneyCls(m.net_gain_cents)} />
               </div>
               <div className="mgrp">
-                <div className="mgh">Downline {cur}</div>
-                <Stat label="Direct inv." value={`${cur}${fmtMoney(m.direct_investment_cents)}`} cls={moneyCls(m.direct_investment_cents)} />
-                <Stat label="Indirect inv." value={`${cur}${fmtMoney(m.indirect_investment_cents)}`} cls={moneyCls(m.indirect_investment_cents)} />
-                <Stat label="Network inv." value={`${cur}${fmtMoney(m.network_investment_cents)}`} cls={moneyCls(m.network_investment_cents)} />
-                <Stat label="Directs turnover" value={`${cur}${fmtMoney(m.directs_turnover_cents)}`} cls={moneyCls(m.directs_turnover_cents)} />
+                <div className="mgh">Downline{isNexa ? '' : ` ${cur}`}</div>
+                <Stat label="Direct inv." value={fiatText(dataset, m.direct_investment_cents, m.direct_bought_usdt_cents, m.direct_bought_npr_cents)}
+                  cls={moneyCls(m.direct_investment_cents + (m.direct_bought_usdt_cents ?? 0) + (m.direct_bought_npr_cents ?? 0))} />
+                <Stat label="Indirect inv." value={fiatText(dataset, m.indirect_investment_cents,
+                    (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0),
+                    (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0))}
+                  cls={moneyCls(m.indirect_investment_cents + (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0) + (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0))} />
+                <Stat label="Network inv." value={fiatText(dataset, m.network_investment_cents, m.network_bought_usdt_cents, m.network_bought_npr_cents)}
+                  cls={moneyCls(m.network_investment_cents + (m.network_bought_usdt_cents ?? 0) + (m.network_bought_npr_cents ?? 0))} />
+                <Stat label="Directs turnover" value={fiatText(dataset, m.directs_turnover_cents, m.directs_turnover_usdt_cents, m.directs_turnover_npr_cents)}
+                  cls={moneyCls(m.directs_turnover_cents + (m.directs_turnover_usdt_cents ?? 0) + (m.directs_turnover_npr_cents ?? 0))} />
               </div>
             </div>
             {isNexa && <NexaStats m={m} />}
@@ -131,7 +140,7 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
                         <th className="num">#</th><th>Member</th><th>Phone</th>
                         <th className="num">Invested</th><th className="num">Turnover</th>
                         <th className="num">Directs</th><th className="num">Network</th>
-                        <th className="num">Net Inv. {cur}</th><th className="num">Depth</th>
+                        <th className="num">Net Inv.{isNexa ? '' : ` ${cur}`}</th><th className="num">Depth</th>
                         {tab === 'tree' && <th className="num">Level</th>}
                       </tr>
                     </thead>
@@ -146,11 +155,11 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
                             </a>
                           </td>
                           <td><PhoneCell m={d} /></td>
-                          <td className="num">{d.investment_cents > 0 ? <span className="badge inv">{cur}{fmtMoney(d.investment_cents)}</span> : <span className="badge noinv">0</span>}</td>
-                          <td className="num"><Money cents={d.turnover_cents} prefix={cur} /></td>
+                          <td className="num">{hasBought(d) ? <span className="badge inv">{fiatText(d.dataset, d.investment_cents, d.bought_usdt_cents, d.bought_npr_cents)}</span> : <span className="badge noinv">0</span>}</td>
+                          <td className="num"><Fiat m={d} inr={d.turnover_cents} usdt={d.turnover_usdt_cents} npr={d.turnover_npr_cents} /></td>
                           <td className="num"><Count n={d.direct_count} /></td>
                           <td className="num"><Count n={d.network_size} /></td>
-                          <td className="num"><Money cents={d.network_investment_cents} prefix={cur} /></td>
+                          <td className="num"><Fiat m={d} inr={d.network_investment_cents} usdt={d.network_bought_usdt_cents} npr={d.network_bought_npr_cents} /></td>
                           <td className="num"><Count n={d.subtree_depth} /></td>
                           {tab === 'tree' && <td className="num dim">L{d.depth - m.depth}</td>}
                         </tr>

@@ -39,14 +39,14 @@ function NodeCard({ nodeDatum, onGo }: { nodeDatum: TreeDatum; onGo: (href?: str
   return (
     <foreignObject width={NODE_W} height={NODE_H} x={-NODE_W / 2} y={-NODE_H / 2}>
       <div
-        className={`tnode ${Number(a.inv) > 0 ? 'inv' : ''}`}
+        className={`tnode ${a.inv && a.inv !== '0' ? 'inv' : ''}`}
         onClick={() => onGo(a.href as string)}
       >
         <div className="tn-name">{String(nodeDatum.name ?? '').slice(0, 24)}</div>
         <div className="tn-sub">{a.id} · L{String(a.rel)}</div>
         <div className="tn-stats">
           <b className="acc">{a.directs}D · {a.net}N</b>
-          <b className="pos">{a.cur}{a.inv}{a.turn && a.turn !== '0' ? ` / ${a.cur}${a.turn}T` : ''}</b>
+          <b className="pos">{a.inv}{a.turn && a.turn !== '0' ? ` / ${a.turn}T` : ''}</b>
         </div>
         <div className="tn-phone">
           {a.tel ? (
