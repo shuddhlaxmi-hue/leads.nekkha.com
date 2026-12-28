@@ -10,6 +10,7 @@ import { MemberCard } from '@/components/members/MemberCard';
 import { Pager } from '@/components/members/Pager';
 import { FilterPopup } from '@/components/members/FilterPopup';
 import { MemberModal } from '@/components/members/MemberModal';
+import { TreePopup } from '@/components/members/TreeView';
 import { ResultsSkeleton } from '@/components/members/ResultsSkeleton';
 
 export const dynamic = 'force-dynamic';
@@ -49,6 +50,7 @@ async function Results({ p, dataset }: { p: QueryParams; dataset: DatasetId }) {
 
       {p.f === '1' && <FilterPopup p={p} countries={res.countries} />}
       {p.m && <MemberModal p={p} dataset={dataset} />}
+      {p.t && <TreePopup p={p} dataset={dataset} />}
 
       <div className="marquee"><div className="track">
         {Array.from({ length: 6 }, (_, i) => (

@@ -5,19 +5,17 @@ import { hrefFor, type QueryParams } from './shared';
 import { Stat, Count, Money, PhoneCell, moneyCls, cntCls } from './bits';
 import { MailIcon } from './icons';
 import { MemberCard } from './MemberCard';
-import { TreeView } from './TreeView';
 
 // Full-page member popup — header + breadcrumb stay fixed; 3 tabs:
 // General Overview (stat grid), Direct Referral, Full Network (paginated lists).
 export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: DatasetId }) {
   const m = await getMember(dataset, p.m!);
   if (!m) return null;
-  const tab = p.ms === 'directs' || p.ms === 'tree' || p.ms === 'dtree' ? p.ms : 'ov';
+  const tab = p.ms === 'directs' || p.ms === 'tree' ? p.ms : 'ov';
   const mp = Math.max(1, parseInt(p.mp ?? '1', 10) || 1);
   const ancestors = await getAncestors(dataset, m.ancestor_ids ?? []);
-  const downline = tab === 'directs' || tab === 'tree'
-    ? await getDownline(m, tab, mp, { network_size: -1, investment_cents: -1 })
-    : null;
+  const downline = tab === 'ov' ? null
+    : await getDownline(m, tab, mp, { network_size: -1, investment_cents: -1 });
   const base = { ...p, m: m._id };
 
   return (
@@ -57,8 +55,8 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
           <a className={`mtab ${tab === 'tree' ? 'on' : ''}`} href={hrefFor(base, { ms: 'tree', mp: undefined })}>
             Full Network ({m.network_size.toLocaleString('en-IN')})
           </a>
-          <a className={`mtab ${tab === 'dtree' ? 'on' : ''}`} href={hrefFor(base, { ms: 'dtree', mp: undefined })}>
-            Tree
+          <a className="mtab" href={hrefFor(base, { t: m._id })}>
+            Tree ⌄
           </a>
         </div>
 
@@ -98,8 +96,6 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
               </div>
             </div>
           </div>
-        ) : tab === 'dtree' ? (
-          <TreeView m={m} base={base} />
         ) : (
           <>
             {downline!.rows.length === 0 ? (

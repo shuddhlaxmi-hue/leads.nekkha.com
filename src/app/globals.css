@@ -220,22 +220,52 @@ td.m-name { max-width: 220px; }
 }
 .mc-view:hover { filter: brightness(1.1); }
 .mc-tree {
-  flex: 1; height: 34px;
+  flex: 1; height: 34px; gap: 6px;
   display: flex; align-items: center; justify-content: center;
-  background: transparent; border: 1px solid var(--blue);
+  background: rgba(79,156,249,0.1); border: 1px solid var(--blue);
   border-radius: 8px; font-size: 12.5px; font-weight: 800; color: var(--blue);
 }
-.mc-tree:hover { background: rgba(110,168,254,0.12); }
+.mc-tree:hover { background: rgba(79,156,249,0.2); }
 
-/* ---------- downline tree (react-d3-tree) ---------- */
-.dtree { margin: 8px 0; font-size: 12.5px; }
-.trhead { display: flex; justify-content: space-between; gap: 10px; font-size: 10.5px; padding: 4px 2px 8px; }
+/* ---------- tree popup (full-screen) ---------- */
+.tpop {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; flex-direction: column;
+  background: var(--bg); padding: 10px 14px;
+}
+.tpop-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.trhead { font-size: 10.5px; padding: 6px 2px; }
+
+/* ---------- tree chart nodes ---------- */
 .treechart {
   border: 1px solid var(--border); border-radius: var(--radius);
   background: var(--panel-2); overflow: hidden; touch-action: none;
+  margin-top: 4px;
 }
 .tlink { stroke: var(--border); fill: none; stroke-width: 1.2; }
 .trnote { margin-top: 8px; font-size: 11px; }
+.tnode {
+  width: 100%; height: 100%; box-sizing: border-box;
+  background: #12161e; border: 1px solid #232a38; border-radius: 10px;
+  padding: 6px 10px; cursor: pointer; overflow: hidden;
+  font-family: inherit; line-height: 1.35;
+}
+.tnode.inv { border-color: #2ebd85; border-width: 1.5px; }
+.tnode:hover { border-color: var(--accent); }
+.tn-name { font-size: 12.5px; font-weight: 700; color: #e8ecf2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tn-sub { font-size: 9.5px; color: #8b94a5; }
+.tn-stats { display: flex; justify-content: space-between; font-size: 10px; margin-top: 1px; }
+.tn-stats .acc { color: #f0b90b; }
+.tn-stats .pos { color: #2ebd85; }
+.tn-phone { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.tn-tel {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 700; color: #4f9cf9;
+  text-decoration: none; border: 1px solid #232a38; border-radius: 6px; padding: 1px 6px;
+}
+.tn-tel.dim { color: #8b94a5; border: none; }
+.tn-wa { display: inline-flex; color: #25d366; padding: 2px; }
+.tn-tel:hover, .tn-wa:hover { filter: brightness(1.25); }
 @media (min-width: 720px) { .cards { display: none; } }
 @media (max-width: 719px) {
   .page > .tablewrap,

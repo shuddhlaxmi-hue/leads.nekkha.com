@@ -1,7 +1,8 @@
-import type { Member } from '@/lib/db';
-import { getDownlineTree, type DownlineTree } from '@/lib/views';
-import { fmtMoney } from '@/lib/format';
+import type { DatasetId, Member } from '@/lib/db';
+import { getMember, getDownlineTree, type DownlineTree } from '@/lib/views';
+import { fmtMoney, fmtPhone, telHref, waHref } from '@/lib/format';
 import { hrefFor, type QueryParams } from './shared';
+import { PhoneCell } from './bits';
 import TreeChart, { type TreeDatum } from './TreeChart';
 
 const MAX_DEPTH = 10;
@@ -20,8 +21,8 @@ function toDatum(node: Member, tree: DownlineTree, base: QueryParams, rel: numbe
       attributes: {
         more: true,
         count: hidden || node.direct_count,
-        // keep ms=dtree from base so the tree re-roots at this member
-        href: hrefFor(base, { m: node._id, mp: undefined }),
+        // keep `t` in base so the popup re-roots at this member
+        href: hrefFor(base, { t: node._id }),
       },
     });
   }
@@ -34,28 +35,61 @@ function toDatum(node: Member, tree: DownlineTree, base: QueryParams, rel: numbe
       net: node.network_size.toLocaleString('en-IN'),
       inv: fmtMoney(node.investment_cents),
       turn: fmtMoney(node.turnover_cents),
-      // click → member detail popup (ms cleared → General Overview)
+      phone: node.mobile ? fmtPhone(node.country, node.mobile) : '',
+      tel: node.mobile ? telHref(node.country, node.mobile) : '',
+      wa: node.mobile ? waHref(node.country, node.mobile) : '',
+      // card click → member detail popup (ms cleared → General Overview)
       href: hrefFor(base, { m: node._id, ms: undefined, mp: undefined }),
     },
     children: children.length ? children : undefined,
   };
 }
 
-export async function TreeView({ m, base }: { m: Member; base: QueryParams }) {
+// Full-screen standalone tree popup — opened via ?t=<member id> from the card
+// Tree button or the modal Tree tab. Layers above the member modal; closing
+// returns to whatever was underneath (modal or list).
+export async function TreePopup({ p, dataset }: { p: QueryParams; dataset: DatasetId }) {
+  const m = await getMember(dataset, p.t!);
+  if (!m) return null;
   if (m.direct_count === 0) {
-    return <div className="empty">No downline — is member ke neeche koi nahi hai.</div>;
+    return (
+      <div className="overlay dark">
+        <div className="tpop">
+          <div className="tpop-head">
+            <div>
+              <div className="mtitle">{m.name || '—'} <span className="uid">{m._id}</span></div>
+              <div className="msub">{m.country} · Level {m.depth}</div>
+            </div>
+            <a className="x big" href={hrefFor(p, { t: undefined })}>✕</a>
+          </div>
+          <div className="empty">No downline — is member ke neeche koi nahi hai.</div>
+        </div>
+      </div>
+    );
   }
   const tree = await getDownlineTree(m, MAX_DEPTH);
-  const data = toDatum(m, tree, base, 0);
+  const data = toDatum(m, tree, { ...p }, 0);
   return (
-    <div className="dtree">
-      <div className="trhead">
-        <span className="dim">Drag to pan · scroll to zoom · node click = member detail · "+N more" = us node ka tree kholta hai</span>
+    <div className="overlay dark">
+      <div className="tpop">
+        <div className="tpop-head">
+          <div>
+            <div className="mtitle">{m.name || '—'} <span className="uid">{m._id}</span></div>
+            <div className="msub">
+              {m.country} · Level {m.depth} · <span className="acc">{m.direct_count.toLocaleString('en-IN')} directs</span> · <span className="acc">{m.network_size.toLocaleString('en-IN')} network</span>
+            </div>
+            <div className="msub"><PhoneCell m={m} /></div>
+          </div>
+          <a className="x big" href={hrefFor(p, { t: undefined })}>✕</a>
+        </div>
+        <div className="trhead">
+          <span className="dim">Drag to pan · scroll to zoom · node click = member detail · "+N more" = us node ka tree kholta hai</span>
+        </div>
+        <TreeChart data={data} />
+        {tree.truncated && (
+          <div className="dim trnote">Showing first {tree.rendered.toLocaleString('en-IN')} nodes — kisi member pe click karke uska subtree dekho.</div>
+        )}
       </div>
-      <TreeChart data={data} />
-      {tree.truncated && (
-        <div className="dim trnote">Showing first {tree.rendered.toLocaleString('en-IN')} nodes — kisi member pe click karke uska subtree dekho.</div>
-      )}
     </div>
   );
 }
