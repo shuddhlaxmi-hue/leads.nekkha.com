@@ -2,6 +2,7 @@ import type { Member } from '@/lib/db';
 import { fmtMoney, fmtPhone, telHref, waHref } from '@/lib/format';
 import { hrefFor, type QueryParams } from './shared';
 import { PhoneIcon, WaIcon, MailIcon } from './icons';
+import { Hint } from '../fields';
 import type { ReactNode } from 'react';
 
 // ---------- color helpers (convention: money→green, counts→yellow, 0→gray, neg→red) ----------
@@ -66,14 +67,61 @@ export function Stat({ label, value, cls }: { label: string; value: string; cls?
   );
 }
 
-export function StatRow({ label, value, cls }: { label: string; value: ReactNode; cls?: string }) {
+export function StatRow({ label, value, cls, hint }: { label: string; value: ReactNode; cls?: string; hint?: string }) {
   return (
     <div className="srow">
-      <span className="l">{label}</span>
+      <span className="l">{label}{hint ? <> <Hint text={hint} /></> : null}</span>
       <span className={`v ${cls ?? ''}`}>{value}</span>
     </div>
   );
 }
+
+// Plain-English meaning of every stat field — shown via the ? hint on its label.
+export const FIELD_HINTS: Record<string, string> = {
+  directs: 'Direct referrals — jinko is member ne khud personally refer kiya hai.',
+  network_size: 'Member ke poore downline ka total size — directs + unke neeche sabhi levels ke members.',
+  depth: 'Downline kitne levels deep jaati hai — is member ke neeche sabse lambi chain.',
+  invested: 'Member ka apna investment — sirf own amount, downline ka nahi.',
+  turnover: 'Poore network ka total business — member ka own + sabhi downline members ka combined turnover (already cumulative).',
+  net_gain: 'Turnover − Investment — green matlab profit me hai, red matlab abhi minus me.',
+  direct_inv: 'Sirf DIRECT referrals ki total investment — unke neeche ke levels counted nahi.',
+  indirect_inv: 'Level 2 aur uske neeche ke members ki total investment — directs excluded.',
+  network_inv: 'Poore downline ki total investment — direct + indirect sab mila ke.',
+  directs_turnover: 'Har direct referral ke poore subtree ke turnovers ka sum — direct teams ka combined business.',
+  own_bought: 'Member ne khud jitne ka buy kiya (paid orders) — INR, USDT, NPR alag lines me.',
+  direct_bought: 'Sirf direct referrals ne total kitne ka buy kiya.',
+  indirect_bought: 'Level 2 aur aage ke members ne total kitne ka buy kiya.',
+  network_bought: 'Poore downline ne total kitne ka buy kiya — direct + indirect combined.',
+  dir_investors: 'Kitne direct referrals ne kuch buy/invest kiya hai (amount > 0).',
+  ind_investors: 'Level 2 aur neeche kitne members ne buy/invest kiya hai.',
+  dir_earners: 'Kitne direct referrals ko income aa rahi hai.',
+  net_earners: 'Poore network me kitne members ko income aa rahi hai.',
+  orders_total: 'Member ke saare orders — paid + rejected/unpaid mila ke.',
+  orders_paid: 'Successfully paid orders — jinke against NEXA release hua.',
+  orders_rejected: 'Rejected ya unpaid orders — payment confirm nahi hui.',
+  dir_inactive: 'Direct referrals jinhone aaj tak ek bhi order nahi kiya.',
+  net_inactive: 'Poore network me kitne members ne kabhi order nahi kiya.',
+  nexa_bought: 'Paid orders se member ne kitne NEXA kharide.',
+  nexa_income: 'Referral/distribution se mile NEXA — jo already paid out ho chuka.',
+  nexa_income_pending: 'Referral NEXA jo abhi pending hai — payout baaki.',
+  nexa_sub: 'Subscription ya reward se mile NEXA.',
+  nexa_total: 'Total NEXA — bought + income + subscription sab mila ke.',
+  net_nexa_bought: 'Poore downline ne combined kitne NEXA kharide.',
+  net_nexa_income: 'Poore downline ko mili total NEXA income.',
+  dir_nexa_income: 'Sirf direct referrals ko mili NEXA income.',
+  fiat_earned: 'Member ki referral income INR me — total earned.',
+  fiat_earned_npr: 'Referral income NPR me (Nepal side ke users ke liye).',
+  fiat_withdrawn: 'Ab tak kitna INR successfully withdraw ho chuka hai.',
+  fiat_balance: 'Available balance — ye amount abhi withdraw kiya ja sakta hai.',
+  net_fiat_earned: 'Poore downline ki combined INR referral earnings.',
+  dir_fiat_earned: 'Sirf direct referrals ki INR referral earnings.',
+  wd_requests: 'Member ne total kitni withdrawal requests daali hain.',
+  wd_pending_count: 'Kitni withdrawal requests abhi pending/under process hain.',
+  wd_requested: 'Saari withdrawal requests ka combined amount (INR).',
+  wd_pending: 'Pending requests ka amount — abhi release nahi hua.',
+  wd_released: 'Successfully paid/released withdrawal amount.',
+  wd_rejected: 'Rejected withdrawal requests ka amount.',
+};
 
 export function PhoneCell({ m }: { m: Member }) {
   return (

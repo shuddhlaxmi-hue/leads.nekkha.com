@@ -219,8 +219,14 @@ details.mgrp > summary.mgh {
   padding: 9px 10px;
 }
 details.mgrp > summary.mgh::-webkit-details-marker { display: none; }
-details.mgrp > summary.mgh::after { content: '▾'; color: var(--muted); font-size: 11px; }
-details.mgrp[open] > summary.mgh::after { transform: rotate(180deg); }
+details.mgrp > summary.mgh::after {
+  content: ''; width: 15px; height: 15px; flex: none;
+  background: var(--muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat center / contain;
+  transition: transform .18s ease, background .18s ease;
+}
+details.mgrp[open] > summary.mgh::after { transform: rotate(180deg); background: var(--accent); }
 .mgrp-body { padding: 0 10px 8px; display: flex; flex-direction: column; gap: 4px; }
 .mgrp {
   display: flex; flex-direction: column; gap: 10px;
