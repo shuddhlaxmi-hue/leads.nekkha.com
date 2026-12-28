@@ -34,6 +34,7 @@ const USER_HEADERS = [
   ['referral_code', 'Referral Code'],
   ['wallet_address', 'Wallet Address'],
   ['joined_at', 'Joined At'],
+  ['age_years', 'Age'],
   ['blocked', 'Blocked'],
   ['onboarded', 'Onboarded'],
   ['referred_by_id', 'Referred By ID'],

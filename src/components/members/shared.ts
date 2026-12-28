@@ -56,6 +56,7 @@ export const FILTER_KEYS = [
   'seg', 'ratio', 'sort', 'dir', 'top',
   'minInv', 'maxInv', 'minTurn', 'minNet', 'maxNet', 'minDir', 'minDirInv', 'minIndInv',
   'act', 'country', 'em', 'parent', 'upline', 'email',
+  'minAge', 'maxAge',
   'jfrom', 'jto', 'afrom', 'ato',
 ];
 
@@ -80,6 +81,8 @@ export function filterLabel(k: string, v: string, cur = '$'): string {
   if (k === 'act') return v === 'yes' ? 'Activated' : 'Not activated';
   if (k === 'country') return v;
   if (k === 'em') return v === 'yes' ? 'Has email' : 'No email';
+  if (k === 'minAge') return `Age ≥ ${v}`;
+  if (k === 'maxAge') return `Age ≤ ${v}`;
   if (k === 'parent') return `Upline: ${v}`;
   if (k === 'upline') return `In tree of: ${v}`;
   if (k === 'email') return `Email ~ ${v}`;

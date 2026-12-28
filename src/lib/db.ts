@@ -39,6 +39,7 @@ export type Member = {
   email: string | null;
   registered_at: Date | null;
   activated_at: Date | null;
+  age_years?: number | null;
   investment_cents: number;
   turnover_cents: number;
   net_gain_cents: number;

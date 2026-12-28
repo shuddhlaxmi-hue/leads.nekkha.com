@@ -160,6 +160,10 @@ export function buildFilter(dataset: DatasetId, p: QueryParams): Filter<Member> 
   if (p.act === 'yes') f.activated_at = { $ne: null };
   if (p.act === 'no') f.activated_at = null;
   if (p.country) f.country = p.country;
+  const minAge = parseInt(p.minAge ?? '', 10);
+  if (Number.isFinite(minAge)) op(f, 'age_years', { $gte: minAge });
+  const maxAge = parseInt(p.maxAge ?? '', 10);
+  if (Number.isFinite(maxAge)) op(f, 'age_years', { $lte: maxAge });
   if (p.em === 'yes') f.email = { $ne: null };
   if (p.em === 'no') f.email = null;
   if (p.parent?.trim()) f.parent_id = p.parent.trim().toUpperCase();

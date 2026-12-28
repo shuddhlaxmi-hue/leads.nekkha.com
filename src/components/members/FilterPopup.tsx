@@ -118,7 +118,7 @@ export function FilterPopup({ p, countries }: { p: QueryParams; countries: { _id
             </div>
           </FSec>
 
-          <FSec title="More filters" count={n(['minDir', 'maxNet', 'minDirInv', 'minIndInv', 'parent', 'upline', 'email', 'em'])}>
+          <FSec title="More filters" count={n(['minDir', 'maxNet', 'minDirInv', 'minIndInv', 'minAge', 'maxAge', 'parent', 'upline', 'email', 'em'])}>
             <div className="fgrid">
               <F label="Min directs" hint="Kam se kam itne direct referrals hone chahiye." example="5 → jinke 5+ direct referrals hain (active recruiters).">
                 <input name="minDir" inputMode="numeric" defaultValue={p.minDir} placeholder="e.g. 5" />
@@ -131,6 +131,12 @@ export function FilterPopup({ p, countries }: { p: QueryParams; countries: { _id
               </F>
               <F label={`Min indirect inv. ${cur}`} hint="Directs ko chhod ke baaki downline ki total investment — deep network builders ke liye." example={`1000 → jinki andar ki downline ne ${cur}1,000+ lagaya.`}>
                 <input name="minIndInv" inputMode="decimal" defaultValue={p.minIndInv} placeholder="e.g. 1000" />
+              </F>
+              <F label="Min age" hint="nexamarket: member ka DOB'den hesaplanan tam yas — bu yas ya ustu." example="25 → 25 yas ve ustu uyeler (onboarding'de DOB verenler).">
+                <input name="minAge" inputMode="numeric" defaultValue={p.minAge} placeholder="e.g. 25" />
+              </F>
+              <F label="Max age" hint="nexamarket: yas ustu sinir — genc uyeleri bulmak icin." example="35 + Min age 25 → 25-35 yas arasi uyeler.">
+                <input name="maxAge" inputMode="numeric" defaultValue={p.maxAge} placeholder="e.g. 35" />
               </F>
               <F label="Direct upline ID" hint="Sirf is member ID ke direct children dikhenge." example="BHQ2PD → B. K. Jha ke 23 direct referrals ki list.">
                 <input name="parent" defaultValue={p.parent} placeholder="e.g. BHQ2PD" />

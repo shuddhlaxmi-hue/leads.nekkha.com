@@ -62,6 +62,7 @@ export async function importNexaUsers(jsonPath, { uri = MONGODB_URI, tag = true 
     blocked: !!u.blocked,
     onboarded: !!u.onboarded,
     registered_at: toDate(u.joined_at),
+    age_years: typeof u.age_years === 'number' ? u.age_years : null,
     activated_at: toDate(u.first_paid_order_at),
     parent_id: u.referred_by_id,
     depth: u.depth,
