@@ -1,0 +1,10 @@
+# Login allowlist — only these Google accounts can open leads.nekkha.com.
+# One email per line, case-insensitive. Add a line → access granted on next login.
+amarkrsinha1997@gmail.com
+shuddhlaxmi@gmail.org
+kashishgupta@navgurukul.org
+kashishanapana@gmail.com
+buddhadhammasanngha@gmail.com
+rahulshine343@gmail.com
+amarkrsinha432@gmail.com
+truthfulnesscenter@gmail.com

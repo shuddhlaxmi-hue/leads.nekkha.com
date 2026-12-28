@@ -141,6 +141,7 @@ export default async function Page({ searchParams }: { searchParams: SP }) {
 
       <NavInterceptor />
       <Suspense fallback={null}><TabsScroller /></Suspense>
+      <a className="logout" href="/api/auth/logout">Sign out</a>
     </main>
   );
 }

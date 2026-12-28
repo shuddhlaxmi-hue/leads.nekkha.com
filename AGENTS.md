@@ -30,7 +30,9 @@ Internal analytics dashboard for the NEXA Mine member tree. Read-only; data is a
 | Any UI change | `src/app/page.tsx` (chrome only) + the component under `src/components/members/` |
 | Quick tabs / segments | `VIEWS` in `src/components/members/shared.ts` — ONE list drives tabs AND popup segment pills |
 | Filters / query params | `src/lib/views.ts` → `buildWhere`, `SORTS`, `SEGMENTS`, `RATIOS` |
-| Tree metrics / data model | `Member` type in `src/lib/db.ts` + `scripts/import-xlsx.mjs` (nexamine) / `scripts/import-nexa-users.mjs` (nexamarket) |
+| Tree metrics / data model | `Member` type in `src/lib/db.ts` + `allowed-emails.txt            # LOGIN ALLOWLIST — one email per line; add a line,
+                              #   commit+deploy → that Google account gets access
+scripts/import-xlsx.mjs` (nexamine) / `scripts/import-nexa-users.mjs` (nexamarket) |
 | NexaMarket extras (NEXA/fiat/orders) | optional fields on `Member` + `src/components/members/NexaExtras.tsx` |
 | Cross-dataset badges | `CrossTag` in `bits.tsx` (`in_nexamine`/`in_nexamarket`, recomputed per sync) |
 | Styling / theme | `src/app/globals.css` — Design Tokens + Component Class Map below |
@@ -49,7 +51,9 @@ Internal analytics dashboard for the NEXA Mine member tree. Read-only; data is a
 | Rendering | Server Components + `force-dynamic`; Suspense-keyed results area |
 | DB | MongoDB via `mongodb` driver — local docker `zoom_mongo`, db `leads_nekkha`. **Two dedicated collections**: `nexamine_members` (static xlsx import) + `nexamarket_members` (6h API sync). Vercel = `MONGODB_URI` |
 | Styling | Plain CSS in `globals.css` — no framework, no styled-components |
-| Import | `scripts/import-xlsx.mjs` (xlsx → `nexamine_members`) · `scripts/sync-nexamarket.mjs` (nexa.market API → xlsx → `nexamarket_members`, every 6h via cron — **onboarded users only**) |
+| Import | `allowed-emails.txt            # LOGIN ALLOWLIST — one email per line; add a line,
+                              #   commit+deploy → that Google account gets access
+scripts/import-xlsx.mjs` (xlsx → `nexamine_members`) · `scripts/sync-nexamarket.mjs` (nexa.market API → xlsx → `nexamarket_members`, every 6h via cron — **onboarded users only**) |
 | Tests | **No test runner** — verification is curl + `tsc` + build (see Verification) |
 
 ---
@@ -62,7 +66,9 @@ Internal analytics dashboard for the NEXA Mine member tree. Read-only; data is a
 | Prod build | `npm run build` |
 | Prod serve (local) | `npx next start -p 3001` — **`npm start` crashes** (defaults to :3000, EADDRINUSE) |
 | Typecheck | `npx tsc --noEmit` — must be zero errors |
-| Import data (nexamine) | `node scripts/import-xlsx.mjs <file.xlsx>` |
+| Import data (nexamine) | `node allowed-emails.txt            # LOGIN ALLOWLIST — one email per line; add a line,
+                              #   commit+deploy → that Google account gets access
+scripts/import-xlsx.mjs <file.xlsx>` |
 | Sync nexamarket | `npm run sync:nexa` (`node --env-file-if-exists=.env scripts/sync-nexamarket.mjs [export.json]`) — API mode needs `NEXAMARKET_EXPORT_URL` + `NEXAMARKET_EXPORT_KEY` (auto-loaded from `.env` when present); file mode takes a JSON arg. Rebuilds `nexamarket_users.xlsx` + re-imports + cross-tags |
 | **Prod cron (6h)** | crontab on EC2 (`ubuntu`): `7 */6 * * * /home/ubuntu/.nvm/versions/node/v20.20.2/bin/node --env-file=/home/ubuntu/leads.nekkha.com/.env /home/ubuntu/leads.nekkha.com/scripts/sync-nexamarket.mjs >> /home/ubuntu/logs/nexa-sync.log 2>&1` — absolute paths only, cron has no nvm PATH; env vars live in server `.env` |
 | Build xlsx only | `node scripts/build-nexa-users-xlsx.mjs <export.json> [out.xlsx]` |
@@ -86,6 +92,7 @@ Internal analytics dashboard for the NEXA Mine member tree. Read-only; data is a
 | Prod DB | Docker `leads_nekkha_mongo` on EC2, bound to `127.0.0.1:27017` only (no auth, not exposed). Volume `leads_nekkha_mongo_data`. |
 | DB sync to prod | `docker exec zoom_mongo mongodump --db leads_nekkha --archive=/tmp/d.archive` → `docker cp` out → `scp` → `docker cp` into `leads_nekkha_mongo` → `mongorestore --archive --drop` |
 | Server `.env` | `MONGODB_URI=mongodb://127.0.0.1:27017/leads_nekkha` (rsync excludes `.env` — server keeps its own) |
+| Auth env | `AUTH_SECRET` (session JWT signing) · `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` (shared OAuth client with nexa.market) · `APP_ORIGIN=https://leads.nekkha.com` (OAuth redirect base — the URI must be allowed in the Google console) |
 
 SSH to `nekkha-aws` is intermittently flaky — retry the command if it times out.
 
@@ -102,7 +109,14 @@ src/
     globals.css         # Entire theme — see Design Tokens below
     layout.tsx          # Metadata only ("NEXA Mine — Member Intelligence")
     loading.tsx         # Hard-refresh skeleton
+    login/page.tsx      # Public Google sign-in page (dark theme, ?e= error banner)
+    api/auth/login/route.ts    # GET — start Google OAuth (state cookie + ?next passthrough)
+    api/auth/callback/route.ts # GET — code exchange + tokeninfo verify + allowlist check
+    api/auth/logout/route.ts   # GET — clear session cookie
+  proxy.ts            # Next 16 middleware — whole-site Google-login gate
   lib/
+    auth.ts             # allowlist (allowed-emails.txt, 60s re-read), jose session
+                        #   JWT sign/verify, cookie config, appOrigin
     db.ts               # Mongo client, DATASETS registry, Member type,
                         #   nexamineCol/nexamarketCol, colFor(dataset)
     views.ts            # Query model: QueryParams, SEGMENTS, RATIOS, SORTS, buildWhere,
@@ -129,6 +143,8 @@ src/
       TreeView.tsx        # TreePopup — full-screen ?t=<id> overlay, builds react-d3-tree datum
       TreeChart.tsx       # CLIENT: react-d3-tree chart (dynamic ssr:false), foreignObject node cards
       ResultsSkeleton.tsx  # Shimmer fallback inside the Suspense boundary
+allowed-emails.txt            # LOGIN ALLOWLIST — one email per line; add a line,
+                              #   commit+deploy → that Google account gets access
 scripts/import-xlsx.mjs       # nexamine importer — ancestor_ids + subtree aggregates
 scripts/import-nexa-users.mjs # nexamarket importer — Member-shaped docs + embedded
                               #   orders[] + cross-tagging both directions
@@ -184,6 +200,8 @@ Each member's `turnover_cents` is **already cumulative over their whole subtree*
 ### Known-good numbers (sanity check after any data/query change)
 
 **nexamine:** 26,287 members · 459 investors · 214 earners · 62 countries · $63,220 invested · $34,790 turnover · 156 no-email · BKJ (`BHQ2PD`): 23 directs, 20,157 network, 209 net earners · Oct-2025 joins 5,938.
+
+**Auth gate (2026-12-29):** whole site sits behind `src/proxy.ts` — every path except `/login`, `/api/auth/*`, `/_next/*`, favicons/manifest redirects to `/login` without a valid session. Login = Google OAuth on the shared nexa.market client → callback verifies `id_token` via Google tokeninfo + checks `allowed-emails.txt` → sets a 30-day jose HS256 httpOnly cookie (`leads_session`). Removing an email from the list locks the account out within 60s (file re-read) even with a live cookie. The 6h sync cron hits Mongo directly (no HTTP) so it is unaffected.
 
 **nexamarket** (2026-12-28 sync): 1,865 users · 1,109 buyers · 6,357 orders (3,552 paid / 2,805 rejected) · ₹27.87L INR bought · 41.76B NEXA bought · 38 earns-no-buy · 854 bought-no-referral · 422 also in nexamine / 396 nexamine members in market.
 
@@ -286,3 +304,21 @@ All styling in `globals.css`. Dark theme:
 
 - Direct commits on `main` are fine — no PR flow for this repo. No `-i` flags, no config changes, no force-push.
 - Commit message: short, "why" focused; do not commit `.env`, `*.xlsx`, `members.db` (all gitignored).
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
