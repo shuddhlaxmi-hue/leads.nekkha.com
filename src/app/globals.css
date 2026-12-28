@@ -611,7 +611,7 @@ details.adv .fgrid { margin-top: 8px; }
 .mtabs {
   display: flex; margin: 12px 0 8px;
   overflow-x: auto; scrollbar-width: none;
-  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--panel); border: 1px solid var(--border); border-radius: 0;
 }
 .mtabs::-webkit-scrollbar { display: none; }
 .mtab {
