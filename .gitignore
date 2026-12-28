@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+
+# next.js build output
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# python venv (leftover tooling)
+.venv/
+
+# env / secrets
+.env
+.env.*
+
+# os / editor
+.DS_Store
+*.log
+
+# NOTE: members_report.xlsx IS committed on purpose — it is the source
+# dataset the import script reads.

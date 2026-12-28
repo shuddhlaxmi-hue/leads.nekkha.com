@@ -1,0 +1,33 @@
+{
+  "name": "leads-nekkha",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "import": "node scripts/import-xlsx.mjs",
+    "deploy": "npm ci && npm run build && npm run pm2:restart",
+    "prod:deploy": "rsync -az --delete --exclude=node_modules --exclude=.next --exclude=.env ./ nekkha-aws:~/leads.nekkha.com/ && ssh nekkha-aws \"[ -s ~/.nvm/nvm.sh ] && . ~/.nvm/nvm.sh >/dev/null 2>&1; cd ~/leads.nekkha.com && npm run deploy && pm2 logs leads --lines 100 --nostream\"",
+    "connect": "ssh nekkha-aws",
+    "pm2:stop": "pm2 stop leads || true",
+    "pm2:restart": "pm2 delete leads || true && pm2 start npm --name leads -- start -- -p 4800 && pm2 save",
+    "pm2:logs": "pm2 logs leads --lines 300"
+  },
+  "dependencies": {
+    "mongodb": "^8.0.0",
+    "next": "^16.0.7",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "typescript": "^5.9.3"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true
+  }
+}

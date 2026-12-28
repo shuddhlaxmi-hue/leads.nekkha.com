@@ -1,0 +1,154 @@
+import type { DatasetId } from '@/lib/db';
+import { getMember, getAncestors, getDownline, PAGE_SIZE } from '@/lib/views';
+import { fmtMoney, fmtDate } from '@/lib/format';
+import { hrefFor, type QueryParams } from './shared';
+import { Stat, Count, Money, PhoneCell, moneyCls, cntCls } from './bits';
+import { MailIcon } from './icons';
+import { MemberCard } from './MemberCard';
+
+// Full-page member popup — header + breadcrumb stay fixed; 3 tabs:
+// General Overview (stat grid), Direct Referral, Full Network (paginated lists).
+export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: DatasetId }) {
+  const m = await getMember(dataset, p.m!);
+  if (!m) return null;
+  const tab = p.ms === 'directs' || p.ms === 'tree' ? p.ms : 'ov';
+  const mp = Math.max(1, parseInt(p.mp ?? '1', 10) || 1);
+  const ancestors = await getAncestors(dataset, m.ancestor_ids ?? []);
+  const downline = tab === 'ov' ? null
+    : await getDownline(m, tab, mp, { network_size: -1, investment_cents: -1 });
+  const base = { ...p, m: m._id };
+
+  return (
+    <div className="overlay dark">
+      <div className="mmodal">
+        <div className="mhead">
+          <div>
+            <div className="mtitle">{m.name || '—'} <span className="uid">{m._id}</span></div>
+            <div className="msub">
+              {m.country} · Level {m.depth} · Joined <span className="dt">{fmtDate(m.registered_at)}</span> · Activated <span className="dt">{fmtDate(m.activated_at)}</span>
+            </div>
+            <div className="msub"><PhoneCell m={m} /></div>
+            {m.email && <a className="eml" href={`mailto:${m.email}`}><MailIcon />{m.email}</a>}
+          </div>
+          <a className="x big" href={hrefFor(p, { m: undefined, ms: undefined, mp: undefined })}>✕</a>
+        </div>
+
+        {ancestors.length > 0 && (
+          <div className="crumb">
+            {ancestors.map((a) => (
+              <span key={a._id}>
+                <a href={hrefFor(base, { m: a._id, mp: undefined })}>{a.name}</a>
+                <span className="dim"> › </span>
+              </span>
+            ))}
+            <span className="cur">{m.name}</span>
+          </div>
+        )}
+
+        <div className="mtabs">
+          <a className={`mtab ${tab === 'ov' ? 'on' : ''}`} href={hrefFor(base, { ms: undefined, mp: undefined })}>
+            General Overview
+          </a>
+          <a className={`mtab ${tab === 'directs' ? 'on' : ''}`} href={hrefFor(base, { ms: 'directs', mp: undefined })}>
+            Direct Referral ({m.direct_count.toLocaleString('en-IN')})
+          </a>
+          <a className={`mtab ${tab === 'tree' ? 'on' : ''}`} href={hrefFor(base, { ms: 'tree', mp: undefined })}>
+            Full Network ({m.network_size.toLocaleString('en-IN')})
+          </a>
+        </div>
+
+        {tab === 'ov' ? (
+          <div className="mstats">
+            <div className="mcol">
+              <div className="mgrp">
+                <div className="mgh">Network</div>
+                <Stat label="Directs" value={m.direct_count.toLocaleString('en-IN')} cls={cntCls(m.direct_count)} />
+                <Stat label="Network size" value={m.network_size.toLocaleString('en-IN')} cls={cntCls(m.network_size)} />
+                <Stat label="Depth" value={String(m.subtree_depth)} cls={cntCls(m.subtree_depth)} />
+              </div>
+              <div className="mgrp">
+                <div className="mgh">Investors</div>
+                <Stat label="Direct" value={m.direct_investors.toLocaleString('en-IN')} cls={cntCls(m.direct_investors)} />
+                <Stat label="Indirect" value={m.indirect_investors.toLocaleString('en-IN')} cls={cntCls(m.indirect_investors)} />
+              </div>
+              <div className="mgrp">
+                <div className="mgh">Earners</div>
+                <Stat label="Direct" value={m.direct_earners.toLocaleString('en-IN')} cls={cntCls(m.direct_earners)} />
+                <Stat label="Network" value={m.network_earners.toLocaleString('en-IN')} cls={cntCls(m.network_earners)} />
+              </div>
+            </div>
+            <div className="mcol">
+              <div className="mgrp">
+                <div className="mgh">Money</div>
+                <Stat label="Invested" value={`$${fmtMoney(m.investment_cents)}`} cls={moneyCls(m.investment_cents)} />
+                <Stat label="Turnover" value={`$${fmtMoney(m.turnover_cents)}`} cls={moneyCls(m.turnover_cents)} />
+                <Stat label="Net gain" value={`${m.net_gain_cents >= 0 ? '+' : '−'}$${fmtMoney(Math.abs(m.net_gain_cents))}`} cls={moneyCls(m.net_gain_cents)} />
+              </div>
+              <div className="mgrp">
+                <div className="mgh">Downline $</div>
+                <Stat label="Direct inv." value={`$${fmtMoney(m.direct_investment_cents)}`} cls={moneyCls(m.direct_investment_cents)} />
+                <Stat label="Indirect inv." value={`$${fmtMoney(m.indirect_investment_cents)}`} cls={moneyCls(m.indirect_investment_cents)} />
+                <Stat label="Network inv." value={`$${fmtMoney(m.network_investment_cents)}`} cls={moneyCls(m.network_investment_cents)} />
+                <Stat label="Directs turnover" value={`$${fmtMoney(m.directs_turnover_cents)}`} cls={moneyCls(m.directs_turnover_cents)} />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <>
+            {downline!.rows.length === 0 ? (
+              <div className="empty">No {tab === 'directs' ? 'direct referrals' : 'network members'}.</div>
+            ) : (
+              <>
+                <div className="cards">
+                  {downline!.rows.map((d) => <MemberCard key={d._id} m={d} p={base} />)}
+                </div>
+                <div className="tablewrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th className="num">#</th><th>Member</th><th>Phone</th>
+                        <th className="num">Invested</th><th className="num">Turnover</th>
+                        <th className="num">Directs</th><th className="num">Network</th>
+                        <th className="num">Net Inv. $</th><th className="num">Depth</th>
+                        {tab === 'tree' && <th className="num">Level</th>}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {downline!.rows.map((d, i) => (
+                        <tr key={d._id}>
+                          <td className="num dim">{(downline!.page - 1) * PAGE_SIZE + i + 1}</td>
+                          <td className="m-name">
+                            <a className="mlink" href={hrefFor(base, { m: d._id, mp: undefined })}>
+                              <div className="nm">{d.name || '—'}</div>
+                              <div className="uid">{d._id}</div>
+                            </a>
+                          </td>
+                          <td><PhoneCell m={d} /></td>
+                          <td className="num">{d.investment_cents > 0 ? <span className="badge inv">${fmtMoney(d.investment_cents)}</span> : <span className="badge noinv">0</span>}</td>
+                          <td className="num"><Money cents={d.turnover_cents} /></td>
+                          <td className="num"><Count n={d.direct_count} /></td>
+                          <td className="num"><Count n={d.network_size} /></td>
+                          <td className="num"><Money cents={d.network_investment_cents} /></td>
+                          <td className="num"><Count n={d.subtree_depth} /></td>
+                          {tab === 'tree' && <td className="num dim">L{d.depth - m.depth}</td>}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+
+            {downline!.pageCount > 1 && (
+              <div className="pager">
+                {downline!.page > 1 && <a href={hrefFor(base, { mp: String(downline!.page - 1) })}>← Prev</a>}
+                <span className="cur">{downline!.page} / {downline!.pageCount}</span>
+                {downline!.page < downline!.pageCount && <a href={hrefFor(base, { mp: String(downline!.page + 1) })}>Next →</a>}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

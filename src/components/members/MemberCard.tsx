@@ -1,0 +1,63 @@
+import type { Member } from '@/lib/db';
+import { fmtMoney, fmtDate } from '@/lib/format';
+import { hrefFor, type QueryParams } from './shared';
+import { PhoneCell, moneyCls, cntCls } from './bits';
+import { MailIcon } from './icons';
+
+// Mobile card — two columns: LEFT counts/numbers, RIGHT earnings/money.
+export function MemberCard({ m, p }: { m: Member; p: QueryParams }) {
+  const cell = (l: string, v: string, cls: string) => (
+    <div className="mcc"><span>{l}</span><b className={cls}>{v}</b></div>
+  );
+  return (
+    <div className="mcard">
+      <div className="mc-head">
+        <a className="mlink" href={hrefFor(p, { m: m._id, ms: undefined, mp: undefined })}>
+          <div className="nm">{m.name || '—'}</div>
+          <div className="uid">{m._id} · {m.country} · L{m.depth}</div>
+        </a>
+        <PhoneCell m={m} />
+      </div>
+      {m.email && (
+        <a className="eml" href={`mailto:${m.email}`}><MailIcon />{m.email}</a>
+      )}
+      <div className="mc-stats">
+        <div className="mcol">
+          <div className="mgrp">
+            <div className="mgh">Network</div>
+            {cell('Directs', m.direct_count.toLocaleString('en-IN'), cntCls(m.direct_count))}
+            {cell('Network size', m.network_size.toLocaleString('en-IN'), cntCls(m.network_size))}
+            {cell('Depth', String(m.subtree_depth), cntCls(m.subtree_depth))}
+          </div>
+          <div className="mgrp">
+            <div className="mgh">Investors</div>
+            {cell('Direct', m.direct_investors.toLocaleString('en-IN'), cntCls(m.direct_investors))}
+            {cell('Indirect', m.indirect_investors.toLocaleString('en-IN'), cntCls(m.indirect_investors))}
+          </div>
+          <div className="mgrp">
+            <div className="mgh">Earners</div>
+            {cell('Direct', m.direct_earners.toLocaleString('en-IN'), cntCls(m.direct_earners))}
+            {cell('Network', m.network_earners.toLocaleString('en-IN'), cntCls(m.network_earners))}
+          </div>
+        </div>
+        <div className="mcol">
+          <div className="mgrp">
+            <div className="mgh">Money</div>
+            {cell('Invested', `$${fmtMoney(m.investment_cents)}`, moneyCls(m.investment_cents))}
+            {cell('Turnover', `$${fmtMoney(m.turnover_cents)}`, moneyCls(m.turnover_cents))}
+            {cell('Net gain', `${m.net_gain_cents >= 0 ? '+' : '−'}$${fmtMoney(Math.abs(m.net_gain_cents))}`, moneyCls(m.net_gain_cents))}
+          </div>
+          <div className="mgrp">
+            <div className="mgh">Downline $</div>
+            {cell('Direct inv.', `$${fmtMoney(m.direct_investment_cents)}`, moneyCls(m.direct_investment_cents))}
+            {cell('Indirect inv.', `$${fmtMoney(m.indirect_investment_cents)}`, moneyCls(m.indirect_investment_cents))}
+            {cell('Network inv.', `$${fmtMoney(m.network_investment_cents)}`, moneyCls(m.network_investment_cents))}
+            {cell('Directs turnover', `$${fmtMoney(m.directs_turnover_cents)}`, moneyCls(m.directs_turnover_cents))}
+          </div>
+        </div>
+      </div>
+      <div className="mc-date">Joined <span className="dt">{fmtDate(m.registered_at)}</span> · Activated <span className="dt">{fmtDate(m.activated_at)}</span></div>
+      <a className="mc-view" href={hrefFor(p, { m: m._id, ms: undefined, mp: undefined })}>View Detail →</a>
+    </div>
+  );
+}

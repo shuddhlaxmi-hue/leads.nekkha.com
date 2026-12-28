@@ -1,0 +1,257 @@
+# AGENTS.md — leads.nekkha.com
+
+> **Canonical agent file.** This is the ONLY agent policy file in this repo. All agents (Devin, Claude Code, Codex, Cursor, Windsurf) read this file. Never recreate `CLAUDE.md` or any other duplicate policy file.
+
+Internal analytics dashboard for the NEXA Mine member tree. Read-only; data is a static import.
+
+---
+
+## Project Identity
+
+**leads.nekkha.com** is a single-page Next.js app that renders the NEXA Mine referral tree (~26K members) from an imported xlsx. One route (`/`), everything driven by URL query params — no API routes, no auth, no client state beyond the URL. Deployed to Vercel.
+
+---
+
+## Communication Language
+
+- Always talk to the user in Hinglish (Hindi + English mixed, written in Roman script), regardless of the language the request comes in. Code, comments, commit messages, and docs remain in English unless explicitly asked otherwise.
+- The **Non-Negotiable Rules** and **Verification Checklist** apply to EVERY change.
+
+### CompanySkills — Global Skill Repository
+
+**GitHub**: `https://github.com/nekkha/CompanySkills` → clone once globally at `~/Documents/CompanySkills`, keep with `git pull`. All skills are global — never install per project. Browse `~/Documents/CompanySkills/INDEX.md`.
+
+---
+
+## Where to Look — Quick Index
+
+| You're working on… | Read this first |
+|---|---|
+| Any UI change | `src/app/page.tsx` (chrome only) + the component under `src/components/members/` |
+| Quick tabs / segments | `VIEWS` in `src/components/members/shared.ts` — ONE list drives tabs AND popup segment pills |
+| Filters / query params | `src/lib/views.ts` → `buildWhere`, `SORTS`, `SEGMENTS`, `RATIOS` |
+| Tree metrics / data model | `Member` type in `src/lib/db.ts` + `scripts/import-xlsx.mjs` |
+| Styling / theme | `src/app/globals.css` — Design Tokens + Component Class Map below |
+| Phone / money / date formatting | `src/lib/format.ts` (DIAL map for country codes) |
+| Client nav / skeleton UX | `src/components/nav-client.tsx` + `ResultsSkeleton` |
+| Turnover math | **Business Logic → Turnover (never sum subtree turnovers)** below |
+| What MUST be done before "done" | Non-Negotiable Rules + Verification Checklist below |
+
+---
+
+## Tech Stack
+
+| Layer | Choice |
+|---|---|
+| Framework | Next.js 16.5.3 App Router + React 19, TypeScript strict |
+| Rendering | Server Components + `force-dynamic`; Suspense-keyed results area |
+| DB | MongoDB via `mongodb` driver — local docker `zoom_mongo`, db `leads_nekkha`, collection `members`; Vercel = `MONGODB_URI` |
+| Styling | Plain CSS in `globals.css` — no framework, no styled-components |
+| Import | `scripts/import-xlsx.mjs` (xlsx → Mongo, precomputed tree stats) |
+| Tests | **No test runner** — verification is curl + `tsc` + build (see Verification) |
+
+---
+
+## Commands
+
+| Task | Command |
+|---|---|
+| Dev (hot reload) | `npx next dev` → auto-picks **:3002** (3000 permanently busy) |
+| Prod build | `npm run build` |
+| Prod serve (local) | `npx next start -p 3001` — **`npm start` crashes** (defaults to :3000, EADDRINUSE) |
+| Typecheck | `npx tsc --noEmit` — must be zero errors |
+| Import data | `node scripts/import-xlsx.mjs <file.xlsx>` |
+| **Audit DB vs xlsx** | `node scripts/audit-db.mjs` — independently recomputes every metric; must print `ALL METRIC FIELDS MATCH` + 0 issues |
+| Health check | `curl -s localhost:3001` |
+
+**Always restart local prod after a build**: `pkill -f 'next start'; nohup npx next start -p 3001 &`. Expect ~30s downtime during rebuild — warn the user or use dev :3002 for iteration.
+
+---
+
+## Deployment & DB Sync — Command Reference
+
+**Production: https://leads.nekkha.com** — AWS EC2 (`ssh nekkha-aws`, 13.207.64.144), code at `~/leads.nekkha.com`, PM2 app `leads` on **port 4800** (yatra=4600, eduturbo=4700, nekkha=4100, zoom=4200), nginx site `/etc/nginx/sites-available/leads.nekkha.com`, Let's Encrypt cert (auto-renews).
+
+| Task | Command |
+|---|---|
+| Deploy to prod | `npm run prod:deploy` — rsync (no git remote) → `npm ci && build && pm2 restart` on server |
+| SSH to server | `npm run connect` |
+| PM2 logs | `npm run pm2:logs` (runs ON the server via ssh or locally on server) |
+| Prod DB | Docker `leads_nekkha_mongo` on EC2, bound to `127.0.0.1:27017` only (no auth, not exposed). Volume `leads_nekkha_mongo_data`. |
+| DB sync to prod | `docker exec zoom_mongo mongodump --db leads_nekkha --archive=/tmp/d.archive` → `docker cp` out → `scp` → `docker cp` into `leads_nekkha_mongo` → `mongorestore --archive --drop` |
+| Server `.env` | `MONGODB_URI=mongodb://127.0.0.1:27017/leads_nekkha` (rsync excludes `.env` — server keeps its own) |
+
+SSH to `nekkha-aws` is intermittently flaky — retry the command if it times out.
+
+---
+
+## Repo Layout
+
+```
+src/
+  app/
+    page.tsx            # Route + page chrome only (~145 lines): topbar, quick tabs,
+                        #   search/filter bar, chips, Suspense<Results>, marquee.
+                        #   ALL presentational components live elsewhere.
+    globals.css         # Entire theme — see Design Tokens below
+    layout.tsx          # Metadata only ("NEXA Mine — Member Intelligence")
+    loading.tsx         # Hard-refresh skeleton
+  lib/
+    db.ts               # Mongo client, DATASETS registry, Member type, COL=dataset id
+    views.ts            # Query model: QueryParams, SEGMENTS, RATIOS, SORTS, buildWhere,
+                        #   runQuery, datasetStats, getMember/getAncestors/getDownline
+    format.ts           # fmtMoney/fmtDate/fmtPhone, DIAL map (country→code), tel/wa hrefs
+  components/
+    fields.tsx          # CLIENT ('use client'): Select (custom dropdown + search),
+                        #   DateField (calendar popup), Hint (centered info popup)
+    nav-client.tsx      # CLIENT: NavInterceptor (all internal links/GET forms →
+                        #   router.push) + TabsScroller (active tab → scrollIntoView)
+    members/
+      shared.ts         # hrefFor, VIEWS (single source for tabs+segments), viewOn,
+                        #   viewPatch, FILTER_KEYS, filterLabel
+      icons.tsx         # Phone/Wa/Mail/Search/Filter inline SVGs (currentColor)
+      bits.tsx          # Count, Money, Stat, PhoneCell, MemberName, moneyCls/cntCls
+      MemberTable.tsx   # SortTh + MainTable (desktop table)
+      MemberCard.tsx    # Mobile card (2-col stats: left=counts, right=money)
+      Pager.tsx         # Floating pill pagination
+      FilterPopup.tsx   # FSec accordion + F field wrapper + full-page filter form
+      MemberModal.tsx   # 3-tab member popup (Overview / Direct Referral / Full Network)
+      ResultsSkeleton.tsx  # Shimmer fallback inside the Suspense boundary
+scripts/import-xlsx.mjs # Importer — computes ancestor_ids + all subtree aggregates
+```
+
+**Rule:** `page.tsx` stays thin — new UI goes into `src/components/members/`, never inline back into the page.
+
+---
+
+## The Big Picture
+
+Static xlsx → importer builds a tree and **precomputes every subtree aggregate** (`network_size`, `subtree_depth`, `direct/indirect_investors`, investment + turnover sums, `direct_earners`, `network_earners`, `ancestor_ids`) → Mongo stores docs → `views.ts` translates URL params into one filter/sort/paginate query → server components render table (desktop) or cards (mobile). Member modal drills down via `ancestor_ids` (breadcrumb) and `parent_id`/`ancestor_ids` (lists).
+
+### URL params (entire app state — every URL is shareable)
+
+`tab` dataset · `q` search · `seg` segment · `sort`+`dir`+`top` · `minInv/maxInv/minTurn/minNet/maxNet/minDir/minDirInv/minIndInv` ranges · `ratio` · `act` · `country` · `em`/`email` · `parent` (direct children of ID) · `upline` (any-level subtree of ID) · `jfrom/jto/afrom/ato` date ranges · `page` · `f=1` filter popup open · `m`/`ms`/`mp` modal member/tab/page.
+
+---
+
+## Business Logic — Core Rules
+
+### Turnover — NEVER sum subtree turnovers (critical, was a real bug)
+
+Each member's `turnover_cents` is **already cumulative over their whole subtree**. Summing descendants' turnovers double-counts every level — this produced a fake $596,810 total once. Correct rules:
+
+- "Network turnover" of a member = their own `turnover_cents`. Never aggregate.
+- Disjoint safe metric = `directs_turnover_cents` (sum of direct children's turnovers — their subtrees don't overlap).
+- Dataset total turnover = sum of **roots'** turnovers only (≈ $34,790 for nexamine: BKJ $34,440 + Amit babu $350). NOT a column sum.
+- `network_investment_cents` is safe to display — real investments are disjoint across members.
+
+### Metric semantics
+
+- `investment_cents` — member's own investment. `turnover_cents` — cumulative business below (incl. self share).
+- `net_gain_cents` = turnover − investment (can be negative → render red `.neg`).
+- `direct_investors`/`indirect_investors` — counts of downline members with investment > 0, direct vs deeper.
+- `direct_earners`/`network_earners` — downline members with turnover > 0.
+- `parent_id` = direct upline; `ancestor_ids` = full upline chain (drill-down + "in network of" filter).
+- `depth` = level from root; `subtree_depth` = max levels below the member.
+- **Dates stored as UTC wall-time** — `Date.UTC(...)` of the xlsx's `dd-mm-yyyy` fields. `fmtDate` renders via `toISOString()` and the date filters parse `YYYY-MM-DD` as UTC — all three must stay UTC-consistent. Parsing into local time once shifted ~1,045 rows a day back.
+
+### Known-good numbers (sanity check after any data/query change)
+
+26,287 members · 459 investors · 214 earners · 62 countries · $63,220 invested · $34,790 turnover · 156 no-email · BKJ (`BHQ2PD`): 23 directs, 20,157 network, 209 net earners · Oct-2025 joins 5,938.
+
+---
+
+## Design Tokens (theme)
+
+All styling in `globals.css`. Dark theme:
+
+| Token | Color | Usage |
+|---|---|---|
+| `--bg` | `#0b0e13` | page background (`theme-color` meta matches) |
+| `--panel`/`--panel2` | `#12161d` / `#171c26` | cards, table header, popups |
+| `--line` | `#232a36` | borders, dividers |
+| `--txt` / `--dim` | `#e8eaf0` / `#8a94a6` | primary / muted text |
+| `--acc` | `#f2c14e` (yellow) | **counts**: directs, network, depth, earners, investors counts; active states |
+| `--pos` | `#3ecf8e` (green) | **money**: invested, turnover, inv. $, positive net gain |
+| `--neg` | `#e5534b` (red) | negative net gain |
+| `--dt` | `#6ea8fe` (blue) | **dates**, links, email, tel icon |
+| `.dim` | gray | any zero value — 0 counts and $0 always gray |
+| `--wa` | `#25d366` | WhatsApp icon |
+
+**Color convention (user-specified, apply everywhere):** money→green, counts/sizes→yellow, dates→blue, zero→gray, negative→red. Helpers: `moneyCls()`/`cntCls()`/`Count`/`Money`/`Stat` in `bits.tsx` — use them, don't hand-write colors.
+
+### Component class map
+
+`.topbar>.tabs` dataset tabs (no page title — user removed it) · `.qtabs>.qtab` quick view tabs (scrollable, `.on` accent) · `.filterbar` search + `.filterbtn` funnel w/ `.fcount` badge · `.achip` removable filter chips · `.tablewrap>table` desktop table (`.num` right-align, `.sorted` col, `.badge.inv/.noinv`) · `.cards>.mcard` mobile cards — `.mc-stats` = two `.mcol` columns (**left=counts, right=money** — hard split, never `count · $` merged cells), cells grouped into `.mgrp` blocks with `.mgh` headings (Network / Investors / Earners | Money / Downline $) · `.mstats` modal stat grid (same 2-col split) · `.pager` slim full-width fixed bar (above marquee, `.info` hidden on mobile) · `.marquee` fixed bottom stats strip (dataset totals, NOT filtered — 6× duplicated `.mqitem` for CSS loop) · `.overlay.dark` full-page overlay → `.fpop` filter popup (720px, sticky `.fpop-actions`) / `.mmodal` member modal · `.fsec` accordion section (`.on`+`.fbadge` when non-default) · `.fgrid` 2-col field grid, `.span2` full width · `.sel`/`.datef` custom dropdown/date field · `.hint-pop` centered hint popup (big text + dashed `.ex` example block) · `.mtabs` modal tabs · `.crumb` upline breadcrumb · `.skl` skeleton shimmer · `.mcol` explicit two-column stat split.
+
+### Layout conventions (user-specified — do not regress)
+
+- **Mobile-first card view** under `720px`: `.tablewrap{display:none}` scoped so `.mmodal .tablewrap` still shows (a global hide once broke modal tables).
+- Stats split: **left column = counts, right column = money**. Count and amount are separate cells — never `144 · $20,080`.
+- Pager floats above marquee (12px gap); page bottom padding `110px`.
+- Header has NO title — just dataset tabs, tight padding.
+- Marquee shows FIXED dataset totals regardless of filters.
+- Hints are centered popups with big text + an Example block — every filter field gets `hint` + `example`.
+- Labels spelled out: "No Investment Yet Earned", "No Investment No Earn" (never abbreviated).
+- Segments === quick tabs: both render `VIEWS` — add a view in ONE place (`shared.ts`), never fork the lists.
+
+---
+
+## Code Conventions
+
+- **All state in URL params** — `hrefFor(base, patch)` merges params; `''`/`undefined` removes a key. Navigation is ordinary `<a href>` + GET forms; `NavInterceptor` converts them to `router.push` client-side so chrome persists.
+- **Server-first** — only `fields.tsx` and `nav-client.tsx` are client components. Everything in `members/` is a server component (Modal is `async`).
+- **Money in integer cents** — `*_cents` fields; format via `fmtMoney`. Never floats.
+- **`@/` path alias**, TypeScript strict — `npx tsc --noEmit` must pass clean.
+- **Search form must re-emit active filters** as hidden inputs (else searching silently resets filters).
+- Phones render via `fmtPhone`/`telHref`/`waHref` with the `DIAL` country→code map; 10-digit unknown-country numbers get the `+91` fallback.
+- Compact code, no comments unless asked. No `any`. No secrets/`.env` commits.
+
+---
+
+## Documentation Policy
+
+- Update this file in the same session when conventions, structure, params, or numbers change.
+- `README.md` covers setup + `MONGODB_URI`; keep it in sync with commands/env changes.
+- This project has no `docs/` tree or release-notes requirement — keep it proportional; if a `docs/` folder is introduced later, adopt the company standard (`docs/chat-history/YYYY-MM-DD-vN.md` + `INDEX.md`, spec-first, `docs/reviews/`).
+
+---
+
+## Non-Negotiable Rules
+
+1. **`npx tsc --noEmit` → zero errors AND `npm run build` → clean** before claiming done.
+2. **Never sum `turnover_cents` down a tree** — see Business Logic. Root-only sums for totals.
+3. **VIEWS is one list** — quick tabs and popup segments must not diverge.
+4. **Color convention** — money green / counts yellow / dates blue / zero gray / negative red, via the `bits.tsx` helpers.
+5. **No page reloads** — all navigation through `hrefFor` links/GET forms (NavInterceptor handles them); never `<button onClick=router.push>` when a link works.
+6. **Prod is :3001** — always `next start -p 3001`, never `npm start`.
+7. `page.tsx` stays thin — components go in `src/components/members/`.
+8. Never commit `.env` or dataset files (xlsx/csv are gitignored).
+
+---
+
+## Verification Checklist (run before marking ANY task done)
+
+- [ ] `npx tsc --noEmit` → zero errors; `npm run build` → clean.
+- [ ] `curl -s localhost:3001` → 200 after prod restart (`next start -p 3001`).
+- [ ] Spot-check a filtered URL end-to-end, e.g. `/?seg=investors&sort=inv&dir=desc` → 459 results; `/?m=BHQ2PD&ms=directs` → modal with 23 rows; `/?f=1` → popup.
+- [ ] If metrics/query changed: compare against Known-good numbers above.
+- [ ] If a URL param changed: verify `FILTER_KEYS` + `filterLabel` + the search form's hidden inputs cover it.
+- [ ] Mobile sanity: card view under 720px; modal lists render (cards, not hidden tables).
+- [ ] No test runner exists — verification is manual + curl. If tests are ever added, update this file.
+- [ ] `git status` clean of scratch files; README/AGENTS updated if commands/env/structure changed.
+
+---
+
+## Environment Variables
+
+| Var | Where | Purpose |
+|---|---|---|
+| `MONGODB_URI` | `.env` (gitignored) / Vercel env | Mongo connection string. Local default falls back to `mongodb://localhost:27017` (docker `zoom_mongo`) |
+
+---
+
+## Git Workflow
+
+- Direct commits on `main` are fine — no PR flow for this repo. No `-i` flags, no config changes, no force-push.
+- Commit message: short, "why" focused; do not commit `.env`, `*.xlsx`, `members.db` (all gitignored).
