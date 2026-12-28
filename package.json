@@ -15,7 +15,7 @@
     "pm2:logs": "pm2 logs leads --lines 300"
   },
   "dependencies": {
-    "mongodb": "^8.0.0",
+    "mongodb": "^6.22.0",
     "next": "^16.0.7",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
