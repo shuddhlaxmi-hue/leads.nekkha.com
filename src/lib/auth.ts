@@ -5,7 +5,6 @@ import { SignJWT, jwtVerify } from 'jose';
 // Google-login gate for the whole site. Session = HS256 JWT in an httpOnly
 // cookie; access is limited to emails listed in allowed-emails.txt.
 export const SESSION_COOKIE = 'leads_session';
-export const STATE_COOKIE = 'leads_oauth_state';
 const ISSUER = 'leads-nekkha';
 const SESSION_DAYS = 30;
 
