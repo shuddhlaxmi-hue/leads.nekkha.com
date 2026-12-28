@@ -475,7 +475,18 @@ details.adv .fgrid { margin-top: 8px; }
 .csel-none { padding: 8px 10px; font-size: 12px; color: var(--muted); }
 
 /* ---------- date picker ---------- */
-.csel-cal { padding: 10px; }
+.cal-overlay {
+  position: fixed; inset: 0; z-index: 220;
+  background: rgba(4, 6, 10, 0.72);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.cal-box {
+  width: 100%; max-width: 320px;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.6);
+}
 .cal-head {
   display: flex; align-items: center; justify-content: space-between;
   margin-bottom: 6px; font-size: 13px;

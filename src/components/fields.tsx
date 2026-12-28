@@ -22,12 +22,15 @@ function useOutsideClose(ref: React.RefObject<HTMLElement | null>, open: boolean
 
 export function Hint({ text, example }: { text: string; example?: string }) {
   const [open, setOpen] = useState(false);
+  // preventDefault matters: hints can sit inside <a> tabs or <label>s —
+  // without it the click navigates the link / focuses the form control
+  const stop = (e: React.SyntheticEvent) => { e.preventDefault(); e.stopPropagation(); };
   return (
     <span className="hint">
-      <button type="button" className="hint-i" aria-label="What is this?" onClick={() => setOpen(true)}>?</button>
+      <span className="hint-i" aria-label="What is this?" onClick={(e) => { stop(e); setOpen(true); }}>?</span>
       {open && (
-        <span className="hint-overlay" onClick={() => setOpen(false)}>
-          <span className="hint-box" onClick={(e) => e.stopPropagation()}>
+        <span className="hint-overlay" onClick={(e) => { stop(e); setOpen(false); }}>
+          <span className="hint-box" onClick={stop}>
             <span className="hint-text">{text}</span>
             {example && <span className="hint-ex"><b>Example:</b> {example}</span>}
             <span className="hint-close">Tap anywhere to close</span>
@@ -127,29 +130,31 @@ export function DateField({ name, defaultValue }: { name: string; defaultValue?:
         <i className="csel-chev">▾</i>
       </button>
       {open && (
-        <div className="csel-pop csel-cal">
-          <div className="cal-head">
-            <button type="button" onClick={() => shift(-1)}>‹</button>
-            <b>{MONTHS[view.m]} {view.y}</b>
-            <button type="button" onClick={() => shift(1)}>›</button>
-          </div>
-          <div className="cal-grid">
-            {WDAYS.map((w, i) => <span key={i} className="cal-wd">{w}</span>)}
-            {cells.map((d, i) =>
-              d == null ? <span key={`x${i}`} /> : (
-                <button key={d} type="button"
-                  className={`cal-day${inView && d === selDay ? ' on' : ''}`}
-                  onClick={() => pick(d)}>{d}</button>
-              )
-            )}
-          </div>
-          <div className="cal-foot">
-            <button type="button" onClick={() => { setVal(''); setOpen(false); }}>Clear</button>
-            <button type="button" onClick={() => {
-              const t = new Date();
-              setVal(`${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`);
-              setOpen(false);
-            }}>Today</button>
+        <div className="cal-overlay" onClick={() => setOpen(false)}>
+          <div className="cal-box" onClick={(e) => e.stopPropagation()}>
+            <div className="cal-head">
+              <button type="button" onClick={() => shift(-1)}>‹</button>
+              <b>{MONTHS[view.m]} {view.y}</b>
+              <button type="button" onClick={() => shift(1)}>›</button>
+            </div>
+            <div className="cal-grid">
+              {WDAYS.map((w, i) => <span key={i} className="cal-wd">{w}</span>)}
+              {cells.map((d, i) =>
+                d == null ? <span key={`x${i}`} /> : (
+                  <button key={d} type="button"
+                    className={`cal-day${inView && d === selDay ? ' on' : ''}`}
+                    onClick={() => pick(d)}>{d}</button>
+                )
+              )}
+            </div>
+            <div className="cal-foot">
+              <button type="button" onClick={() => { setVal(''); setOpen(false); }}>Clear</button>
+              <button type="button" onClick={() => {
+                const t = new Date();
+                setVal(`${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`);
+                setOpen(false);
+              }}>Today</button>
+            </div>
           </div>
         </div>
       )}

@@ -2,6 +2,7 @@ import { DATASETS, getDataset, type DatasetId } from '@/lib/db';
 import { runQuery, datasetStats, SORTS, PAGE_SIZE, type QueryParams } from '@/lib/views';
 import { Suspense } from 'react';
 import { NavInterceptor, TabsScroller } from '@/components/nav-client';
+import { Hint } from '@/components/fields';
 import { hrefFor, VIEWS, viewOn, viewPatch, FILTER_KEYS, filterLabel, curSym } from '@/components/members/shared';
 import { fiatText } from '@/components/members/bits';
 import { SearchIcon, FilterIcon } from '@/components/members/icons';
@@ -100,6 +101,7 @@ export default async function Page({ searchParams }: { searchParams: SP }) {
             <a key={t.id} className={`qtab ${on ? 'on' : ''}`}
                href={hrefFor(p, viewPatch(t, nextDir))}>
               {t.label} {on ? (dir === 'asc' ? '↑' : '↓') : '↓'}
+              {t.hint && <Hint text={t.hint} />}
             </a>
           );
         })}

@@ -17,24 +17,24 @@ export function hrefFor(base: QueryParams, patch: QueryParams): string {
 // ---------- unified views ----------
 // Single source of truth — quick tabs and the popup's "Segment" section
 // render the SAME list. A view = optional segment + sort field + act filter.
-export const VIEWS: { id: string; label: string; field?: string; seg?: string; act?: string; defDir?: 'asc' | 'desc' }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'investors', label: 'Investors', field: 'inv', seg: 'investors' },
-  { id: 'earners', label: 'Earners', field: 'turn', seg: 'earners' },
-  { id: 'zero_earned', label: 'No Investment Yet Earned', field: 'turn', seg: 'zero_earned' },
-  { id: 'zero_nothing', label: 'No Investment No Earn', field: 'joined', seg: 'zero_nothing', defDir: 'asc' },
-  { id: 'earns_no_buy', label: 'Earns No Buy', field: 'nexainc', seg: 'earns_no_buy' },
-  { id: 'bought_no_ref', label: 'Bought No Referral', field: 'inv', seg: 'bought_no_referral' },
-  { id: 'cross', label: 'In Both Platforms', seg: 'cross' },
-  { id: 'net_earners', label: 'Network Earners', field: 'earn_net' },
-  { id: 'dir_earners', label: 'Direct Ref. Earners', field: 'earn_dir' },
-  { id: 'net_size', label: 'Network Size', field: 'network' },
-  { id: 'depth', label: 'Network Depth', field: 'depth' },
-  { id: 'directs', label: 'Direct Referral', field: 'directs' },
-  { id: 'net_inv', label: 'Network Investment', field: 'netinv' },
-  { id: 'dir_inv', label: 'Direct Ref. Investment', field: 'dir_inv' },
-  { id: 'joined', label: 'Joined', field: 'joined' },
-  { id: 'activated', label: 'Activated', field: 'activated', act: 'yes' },
+export const VIEWS: { id: string; label: string; field?: string; seg?: string; act?: string; defDir?: 'asc' | 'desc'; hint?: string }[] = [
+  { id: 'all', label: 'All', hint: 'Saare members — koi segment filter nahi, sab dikhenge.' },
+  { id: 'investors', label: 'Investors', field: 'inv', seg: 'investors', hint: 'Sirf wo members jinhone khud kuch buy kiya hai (own investment > 0). Sabse zyada invest karne wale upar.' },
+  { id: 'earners', label: 'Earners', field: 'turn', seg: 'earners', hint: 'Jinki total earnings (turnover) > 0 hai — unke network se unhe income aa rahi hai. Sabse zyada earn karne wale upar.' },
+  { id: 'zero_earned', label: 'No Investment Yet Earned', field: 'turn', seg: 'zero_earned', hint: 'Khud ne kuch NAHI kharida, lekin network se earning AA RAHI hai — bina investment ke earners.' },
+  { id: 'zero_nothing', label: 'No Investment No Earn', field: 'joined', seg: 'zero_nothing', defDir: 'asc', hint: 'Na khud kuch kharida, na koi earning — bilkul inactive members.' },
+  { id: 'earns_no_buy', label: 'Earns No Buy', field: 'nexainc', seg: 'earns_no_buy', hint: 'Referral income aa rahi hai lekin khud ne kabhi koi order nahi mara — sirf kamai, zero kharch.' },
+  { id: 'bought_no_ref', label: 'Bought No Referral', field: 'inv', seg: 'bought_no_referral', hint: 'Khud kharida hai lekin referral income nahi aa rahi — buyer hai, earner nahi.' },
+  { id: 'cross', label: 'In Both Platforms', seg: 'cross', hint: 'Ye member doosri platform pe bhi hai — NexaMarket wala NexaMine me, ya NexaMine wala NexaMarket me. Email ya phone se matched.' },
+  { id: 'net_earners', label: 'Network Earners', field: 'earn_net', hint: 'Sort by: member ke POORE network me kitne log earn kar rahe hain — jinki network sabse zyada kamati hai wo upar.' },
+  { id: 'dir_earners', label: 'Direct Ref. Earners', field: 'earn_dir', hint: 'Sort by: member ke DIRECT referrals me kitne log earn kar rahe hain — jinki direct team sabse zyada kamati hai wo upar.' },
+  { id: 'net_size', label: 'Network Size', field: 'network', hint: 'Sort by: poore downline me total members — sabse bada network upar.' },
+  { id: 'depth', label: 'Network Depth', field: 'depth', hint: 'Sort by: downline kitne levels deep jaati hai — sabse gehri chain upar.' },
+  { id: 'directs', label: 'Direct Referral', field: 'directs', hint: 'Sort by: direct referrals count — sabse zyada log jinko directly refer kiya wo upar.' },
+  { id: 'net_inv', label: 'Network Investment', field: 'netinv', hint: 'Sort by: poore network ki TOTAL investment — sabse zyada network investment wale upar.' },
+  { id: 'dir_inv', label: 'Direct Ref. Investment', field: 'dir_inv', hint: 'Sort by: sirf DIRECT referrals ki total investment — direct team ki buying sabse zyada jinki wo upar.' },
+  { id: 'joined', label: 'Joined', field: 'joined', hint: 'Sort by join date — naye members pehle, arrow se purane bhi dekh sakte ho.' },
+  { id: 'activated', label: 'Activated', field: 'activated', act: 'yes', hint: 'Sirf activated members — sort by activation date.' },
 ];
 
 export type View = (typeof VIEWS)[number];
