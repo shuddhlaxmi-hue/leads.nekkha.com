@@ -212,6 +212,7 @@ td.m-name { max-width: 220px; }
   gap: 10px; margin-top: 10px;
 }
 .mc-stats .mcol { display: flex; flex-direction: column; gap: 10px; }
+.mc-stats .mgrp { gap: 4px; }
 .mgrp {
   display: flex; flex-direction: column; gap: 10px;
   border: 1px solid var(--border); border-radius: 10px;
@@ -220,8 +221,13 @@ td.m-name { max-width: 220px; }
 }
 .mgrp + .mgrp { margin-top: 2px; }
 .mgh { font-size: 9.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1.2px; }
-.mcc span { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-.mcc b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.mcc {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  padding: 6px 0;
+}
+.mcc + .mcc { border-top: 1px solid var(--border); }
+.mcc span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.mcc b { font-size: 13.5px; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
 .mc-date { margin-top: 10px; font-size: 11px; color: var(--muted); }
 .mc-date .dt { font-weight: 600; }
 .mc-actions { display: flex; gap: 8px; margin-top: 10px; }
