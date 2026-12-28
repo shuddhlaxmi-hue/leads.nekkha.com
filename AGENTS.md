@@ -72,6 +72,7 @@ scripts/import-xlsx.mjs <file.xlsx>` |
 | Sync nexamarket | `npm run sync:nexa` (`node --env-file-if-exists=.env scripts/sync-nexamarket.mjs [export.json]`) — API mode needs `NEXAMARKET_EXPORT_URL` + `NEXAMARKET_EXPORT_KEY` (auto-loaded from `.env` when present); file mode takes a JSON arg. Rebuilds `nexamarket_users.xlsx` + re-imports + cross-tags |
 | **Prod cron (6h)** | crontab on EC2 (`ubuntu`): `7 */6 * * * /home/ubuntu/.nvm/versions/node/v20.20.2/bin/node --env-file=/home/ubuntu/leads.nekkha.com/.env /home/ubuntu/leads.nekkha.com/scripts/sync-nexamarket.mjs >> /home/ubuntu/logs/nexa-sync.log 2>&1` — absolute paths only, cron has no nvm PATH; env vars live in server `.env` |
 | Build xlsx only | `node scripts/build-nexa-users-xlsx.mjs <export.json> [out.xlsx]` |
+| Regenerate PWA icons | `node scripts/generate-pwa-icons.js` (sharp → public/icons/*) |
 | Collection rename | `node scripts/migrate-collections.mjs` — idempotent `members`→`nexamine_members`, `nexa_users`→`nexamarket_members` (run once on prod) |
 | **Audit DB vs xlsx** | `node scripts/audit-db.mjs` — independently recomputes every metric; must print `ALL METRIC FIELDS MATCH` + 0 issues |
 | Health check | `curl -s localhost:3001` |
@@ -127,6 +128,8 @@ src/
                         #   DateField (calendar popup), Hint (centered info popup)
     nav-client.tsx      # CLIENT: NavInterceptor (all internal links/GET forms →
                         #   router.push) + TabsScroller (active tab → scrollIntoView)
+    PwaRegister.tsx     # CLIENT: registers /sw.js on load (prod only)
+    InstallPrompt.tsx   # CLIENT: beforeinstallprompt → install banner
     members/
       shared.ts         # hrefFor, VIEWS (single source for tabs+segments), viewOn,
                         #   viewPatch, FILTER_KEYS, filterLabel
@@ -143,6 +146,13 @@ src/
       TreeView.tsx        # TreePopup — full-screen ?t=<id> overlay, builds react-d3-tree datum
       TreeChart.tsx       # CLIENT: react-d3-tree chart (dynamic ssr:false), foreignObject node cards
       ResultsSkeleton.tsx  # Shimmer fallback inside the Suspense boundary
+public/
+  manifest.json         # PWA manifest (icons under public/icons/, standalone)
+  sw.js                 # hand-written service worker (app-shell + runtime caches,
+                        #   offline fallback; never caches /api, /_next, RSC payloads)
+  offline.html          # offline fallback page for navigations
+  icons/                # PWA PNGs — icon-192/512 + maskable-192/512 ("LEAD" glyph)
+  apple-touch-icon.png  # iOS home-screen icon
 allowed-emails.txt            # LOGIN ALLOWLIST — one email per line; add a line,
                               #   commit+deploy → that Google account gets access
 scripts/import-xlsx.mjs       # nexamine importer — ancestor_ids + subtree aggregates
