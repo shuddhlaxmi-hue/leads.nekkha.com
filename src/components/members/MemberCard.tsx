@@ -1,19 +1,22 @@
 import type { Member } from '@/lib/db';
 import { fmtMoney, fmtDate } from '@/lib/format';
 import { hrefFor, type QueryParams } from './shared';
-import { PhoneCell, moneyCls, cntCls } from './bits';
+import { PhoneCell, moneyCls, cntCls, CrossTag } from './bits';
 import { MailIcon } from './icons';
+
+const fmtNexa = (n?: number) => (n ?? 0).toLocaleString('en-IN');
 
 // Mobile card — two columns: LEFT counts/numbers, RIGHT earnings/money.
 export function MemberCard({ m, p }: { m: Member; p: QueryParams }) {
   const cell = (l: string, v: string, cls: string) => (
     <div className="mcc"><span>{l}</span><b className={cls}>{v}</b></div>
   );
+  const isNexa = m.dataset === 'nexamarket';
   return (
     <div className="mcard">
       <div className="mc-head">
         <a className="mlink" href={hrefFor(p, { m: m._id, ms: undefined, mp: undefined })}>
-          <div className="nm">{m.name || '—'}</div>
+          <div className="nm">{m.name || '—'} <CrossTag m={m} /></div>
           <div className="uid">{m._id} · {m.country} · L{m.depth}</div>
         </a>
         <PhoneCell m={m} />
@@ -39,6 +42,15 @@ export function MemberCard({ m, p }: { m: Member; p: QueryParams }) {
             {cell('Direct', m.direct_earners.toLocaleString('en-IN'), cntCls(m.direct_earners))}
             {cell('Network', m.network_earners.toLocaleString('en-IN'), cntCls(m.network_earners))}
           </div>
+          {isNexa && (
+            <div className="mgrp">
+              <div className="mgh">Orders</div>
+              {cell('Paid', String(m.paid_orders ?? 0), cntCls(m.paid_orders ?? 0))}
+              {cell('Rejected', String(m.rejected_orders ?? 0), cntCls(m.rejected_orders ?? 0))}
+              {cell('Dir. inactive', String(m.direct_inactive ?? 0), cntCls(m.direct_inactive ?? 0))}
+              {cell('Net. inactive', String(m.network_inactive ?? 0), cntCls(m.network_inactive ?? 0))}
+            </div>
+          )}
         </div>
         <div className="mcol">
           <div className="mgrp">
@@ -54,6 +66,22 @@ export function MemberCard({ m, p }: { m: Member; p: QueryParams }) {
             {cell('Network inv.', `$${fmtMoney(m.network_investment_cents)}`, moneyCls(m.network_investment_cents))}
             {cell('Directs turnover', `$${fmtMoney(m.directs_turnover_cents)}`, moneyCls(m.directs_turnover_cents))}
           </div>
+          {isNexa && (
+            <>
+              <div className="mgrp">
+                <div className="mgh">NEXA</div>
+                {cell('Bought', fmtNexa(m.nexa_bought), cntCls(m.nexa_bought ?? 0))}
+                {cell('Income', fmtNexa(m.nexa_income_paid), cntCls(m.nexa_income_paid ?? 0))}
+                {cell('Total', fmtNexa(m.nexa_total), cntCls(m.nexa_total ?? 0))}
+              </div>
+              <div className="mgrp">
+                <div className="mgh">Fiat Income</div>
+                {cell('Earned ₹', `₹${fmtMoney(m.fiat_income_inr_cents ?? 0)}`, moneyCls(m.fiat_income_inr_cents ?? 0))}
+                {cell('Balance ₹', `₹${fmtMoney(m.fiat_balance_inr_cents ?? 0)}`, moneyCls(m.fiat_balance_inr_cents ?? 0))}
+                {cell('WD pending', `₹${fmtMoney(m.wd_pending_cents ?? 0)}`, moneyCls(m.wd_pending_cents ?? 0))}
+              </div>
+            </>
+          )}
         </div>
       </div>
       <div className="mc-date">Joined <span className="dt">{fmtDate(m.registered_at)}</span> · Activated <span className="dt">{fmtDate(m.activated_at)}</span></div>

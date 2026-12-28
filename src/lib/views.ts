@@ -1,4 +1,4 @@
-import { membersCol, type DatasetId, type Member } from './db';
+import { colFor, type DatasetId, type Member } from './db';
 import type { Filter, Sort } from 'mongodb';
 
 export const PAGE_SIZE = 50;
@@ -11,6 +11,9 @@ export const SEGMENTS = [
   { id: 'earners', label: 'Earners (turnover > 0)' },
   { id: 'zero_earned', label: 'No Investment Yet Earned' },
   { id: 'zero_nothing', label: 'No Investment No Earn' },
+  { id: 'earns_no_buy', label: 'Earns Without Buying' },
+  { id: 'bought_no_referral', label: 'Bought Without Referral Income' },
+  { id: 'cross', label: 'Also In Other Platform' },
 ] as const;
 
 // Turnover vs own-investment ratios (all require investment > 0)
@@ -48,6 +51,10 @@ export const SORTS: Record<string, { label: string; field: string }> = {
   earn_net: { label: 'Network earners', field: 'network_earners' },
   netinv: { label: 'Network investment', field: 'network_investment_cents' },
   netgain: { label: 'Net gain (turnover - inv.)', field: 'net_gain_cents' },
+  nexa: { label: 'NEXA bought', field: 'nexa_bought' },
+  nexatot: { label: 'NEXA total', field: 'nexa_total' },
+  nexainc: { label: 'NEXA income', field: 'nexa_income_paid' },
+  fiatinc: { label: 'Fiat income (INR)', field: 'fiat_income_inr_cents' },
   depth: { label: 'Network depth', field: 'subtree_depth' },
   joined: { label: 'Joined date', field: 'registered_at' },
   activated: { label: 'Activation date', field: 'activated_at' },
@@ -93,6 +100,12 @@ export function buildFilter(dataset: DatasetId, p: QueryParams): Filter<Member> 
   if (seg === 'zero_nothing') {
     f.investment_cents = 0;
     f.turnover_cents = 0;
+  }
+  if (seg === 'earns_no_buy') (f as Record<string, unknown>).earns_no_buy = true;
+  if (seg === 'bought_no_referral') (f as Record<string, unknown>).bought_no_referral = true;
+  // present in BOTH datasets — the matching field flips per collection
+  if (seg === 'cross') {
+    (f as Record<string, unknown>)[dataset === 'nexamarket' ? 'in_nexamine' : 'in_nexamarket'] = true;
   }
   if (p.ratio && RATIO_EXPR[p.ratio]) {
     Object.assign(f, RATIO_EXPR[p.ratio]);
@@ -141,7 +154,7 @@ export function buildSort(p: QueryParams): Sort {
 }
 
 export async function runQuery(dataset: DatasetId, p: QueryParams) {
-  const col = membersCol();
+  const col = colFor(dataset);
   const filter = buildFilter(dataset, p);
   const sort = buildSort(p);
   const cap = p.top === '1' ? 100 : Number.MAX_SAFE_INTEGER;
@@ -172,7 +185,7 @@ export async function runQuery(dataset: DatasetId, p: QueryParams) {
 }
 
 export async function datasetStats(dataset: DatasetId) {
-  const col = membersCol();
+  const col = colFor(dataset);
   // turnover is per-member cumulative over their subtree — summing everyone
   // double-counts. Only root turnovers are non-overlapping totals.
   const [r] = await col
@@ -201,12 +214,12 @@ export async function datasetStats(dataset: DatasetId) {
 }
 
 export async function getMember(dataset: DatasetId, id: string) {
-  return (await membersCol().findOne({ _id: id, dataset })) as Member | null;
+  return (await colFor(dataset).findOne({ _id: id, dataset })) as Member | null;
 }
 
 export async function getAncestors(dataset: DatasetId, ids: string[]) {
   if (!ids.length) return [] as Member[];
-  const docs = (await membersCol()
+  const docs = (await colFor(dataset)
     .find({ _id: { $in: ids }, dataset })
     .project({ name: 1 })
     .toArray()) as unknown as Member[];
@@ -220,7 +233,7 @@ export async function getDownline(
   page: number,
   sort: Sort
 ) {
-  const col = membersCol();
+  const col = colFor(member.dataset as DatasetId);
   const filter: Filter<Member> =
     mode === 'directs' ? { parent_id: member._id } : { ancestor_ids: member._id };
   const total = await col.countDocuments(filter);
@@ -252,7 +265,7 @@ export async function getDownlineTree(
   perParent = 15,
   budget = 400
 ): Promise<DownlineTree> {
-  const col = membersCol();
+  const col = colFor(member.dataset as DatasetId);
   const byParent = new Map<string, Member[]>();
   const totals = new Map<string, number>();
   let frontier = [member._id];

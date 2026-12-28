@@ -125,7 +125,7 @@ for (const root of roots) {
 
 const client = new MongoClient(MONGODB_URI);
 await client.connect();
-const col = client.db().collection('members');
+const col = client.db().collection('nexamine_members');
 await col.deleteMany({ dataset: DATASET });
 await col.insertMany(members, { ordered: false });
 

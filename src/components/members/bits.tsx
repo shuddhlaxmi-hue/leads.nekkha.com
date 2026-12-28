@@ -40,10 +40,19 @@ export function PhoneCell({ m }: { m: Member }) {
   );
 }
 
+// Cross-dataset tag — a nexamine member found in nexa.market gets a
+// "NexaMarket" chip; a nexamarket user present in the hacked data gets
+// "NexaMine". Recomputed on every sync (email OR normalized phone).
+export function CrossTag({ m }: { m: Member }) {
+  if (m.in_nexamarket) return <span className="badge mkt" title="Exists in NexaMarket">NexaMarket</span>;
+  if (m.in_nexamine) return <span className="badge mine" title="Exists in NexaMine data">NexaMine</span>;
+  return null;
+}
+
 export function MemberName({ m, p }: { m: Member; p: QueryParams }) {
   return (
     <a className="mlink" href={hrefFor(p, { m: m._id, ms: undefined, mp: undefined })}>
-      <div className="nm">{m.name || '—'}</div>
+      <div className="nm">{m.name || '—'} <CrossTag m={m} /></div>
       <div className="uid">{m._id} · L{m.depth}</div>
     </a>
   );

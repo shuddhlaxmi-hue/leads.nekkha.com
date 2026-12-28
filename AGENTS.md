@@ -30,7 +30,9 @@ Internal analytics dashboard for the NEXA Mine member tree. Read-only; data is a
 | Any UI change | `src/app/page.tsx` (chrome only) + the component under `src/components/members/` |
 | Quick tabs / segments | `VIEWS` in `src/components/members/shared.ts` — ONE list drives tabs AND popup segment pills |
 | Filters / query params | `src/lib/views.ts` → `buildWhere`, `SORTS`, `SEGMENTS`, `RATIOS` |
-| Tree metrics / data model | `Member` type in `src/lib/db.ts` + `scripts/import-xlsx.mjs` |
+| Tree metrics / data model | `Member` type in `src/lib/db.ts` + `scripts/import-xlsx.mjs` (nexamine) / `scripts/import-nexa-users.mjs` (nexamarket) |
+| NexaMarket extras (NEXA/fiat/orders) | optional fields on `Member` + `src/components/members/NexaExtras.tsx` |
+| Cross-dataset badges | `CrossTag` in `bits.tsx` (`in_nexamine`/`in_nexamarket`, recomputed per sync) |
 | Styling / theme | `src/app/globals.css` — Design Tokens + Component Class Map below |
 | Phone / money / date formatting | `src/lib/format.ts` (DIAL map for country codes) |
 | Client nav / skeleton UX | `src/components/nav-client.tsx` + `ResultsSkeleton` |
@@ -45,9 +47,9 @@ Internal analytics dashboard for the NEXA Mine member tree. Read-only; data is a
 |---|---|
 | Framework | Next.js 16.5.3 App Router + React 19, TypeScript strict |
 | Rendering | Server Components + `force-dynamic`; Suspense-keyed results area |
-| DB | MongoDB via `mongodb` driver — local docker `zoom_mongo`, db `leads_nekkha`, collection `members`; Vercel = `MONGODB_URI` |
+| DB | MongoDB via `mongodb` driver — local docker `zoom_mongo`, db `leads_nekkha`. **Two dedicated collections**: `nexamine_members` (static xlsx import) + `nexamarket_members` (6h API sync). Vercel = `MONGODB_URI` |
 | Styling | Plain CSS in `globals.css` — no framework, no styled-components |
-| Import | `scripts/import-xlsx.mjs` (xlsx → Mongo, precomputed tree stats) |
+| Import | `scripts/import-xlsx.mjs` (xlsx → `nexamine_members`) · `scripts/sync-nexamarket.mjs` (nexa.market API → xlsx → `nexamarket_members`, every 6h via cron) |
 | Tests | **No test runner** — verification is curl + `tsc` + build (see Verification) |
 
 ---
@@ -60,7 +62,11 @@ Internal analytics dashboard for the NEXA Mine member tree. Read-only; data is a
 | Prod build | `npm run build` |
 | Prod serve (local) | `npx next start -p 3001` — **`npm start` crashes** (defaults to :3000, EADDRINUSE) |
 | Typecheck | `npx tsc --noEmit` — must be zero errors |
-| Import data | `node scripts/import-xlsx.mjs <file.xlsx>` |
+| Import data (nexamine) | `node scripts/import-xlsx.mjs <file.xlsx>` |
+| Sync nexamarket | `npm run sync:nexa` (`node scripts/sync-nexamarket.mjs [export.json]`) — API mode needs `NEXAMARKET_EXPORT_URL` + `NEXAMARKET_EXPORT_KEY`; file mode takes a JSON arg. Rebuilds `nexamarket_users.xlsx` + re-imports + cross-tags |
+| **Prod cron (6h)** | crontab on EC2: `7 */6 * * * cd ~/leads.nekkha.com && /usr/bin/env node scripts/sync-nexamarket.mjs >> /var/log/nexa-sync.log 2>&1` (requires the two env vars in server `.env`) |
+| Build xlsx only | `node scripts/build-nexa-users-xlsx.mjs <export.json> [out.xlsx]` |
+| Collection rename | `node scripts/migrate-collections.mjs` — idempotent `members`→`nexamine_members`, `nexa_users`→`nexamarket_members` (run once on prod) |
 | **Audit DB vs xlsx** | `node scripts/audit-db.mjs` — independently recomputes every metric; must print `ALL METRIC FIELDS MATCH` + 0 issues |
 | Health check | `curl -s localhost:3001` |
 
@@ -97,7 +103,8 @@ src/
     layout.tsx          # Metadata only ("NEXA Mine — Member Intelligence")
     loading.tsx         # Hard-refresh skeleton
   lib/
-    db.ts               # Mongo client, DATASETS registry, Member type, COL=dataset id
+    db.ts               # Mongo client, DATASETS registry, Member type,
+                        #   nexamineCol/nexamarketCol, colFor(dataset)
     views.ts            # Query model: QueryParams, SEGMENTS, RATIOS, SORTS, buildWhere,
                         #   runQuery, datasetStats, getMember/getAncestors/getDownline
     format.ts           # fmtMoney/fmtDate/fmtPhone, DIAL map (country→code), tel/wa hrefs
@@ -115,11 +122,19 @@ src/
       MemberCard.tsx    # Mobile card (2-col stats: left=counts, right=money)
       Pager.tsx         # Floating pill pagination
       FilterPopup.tsx   # FSec accordion + F field wrapper + full-page filter form
-      MemberModal.tsx   # 3-tab member popup (Overview / Direct Referral / Full Network)
+      MemberModal.tsx   # member popup (Overview / Direct Referral / Full Network
+                        #   [+ Orders for nexamarket: ms=orders])
+      NexaExtras.tsx    # nexamarket-only popup blocks: NexaStats groups +
+                        #   NexaOrdersHistory (paid + rejected/unpaid orders)
       TreeView.tsx        # TreePopup — full-screen ?t=<id> overlay, builds react-d3-tree datum
       TreeChart.tsx       # CLIENT: react-d3-tree chart (dynamic ssr:false), foreignObject node cards
       ResultsSkeleton.tsx  # Shimmer fallback inside the Suspense boundary
-scripts/import-xlsx.mjs # Importer — computes ancestor_ids + all subtree aggregates
+scripts/import-xlsx.mjs       # nexamine importer — ancestor_ids + subtree aggregates
+scripts/import-nexa-users.mjs # nexamarket importer — Member-shaped docs + embedded
+                              #   orders[] + cross-tagging both directions
+scripts/build-nexa-users-xlsx.mjs # export JSON → nexamarket_users.xlsx (Users/Orders/Summary)
+scripts/sync-nexamarket.mjs   # the 6h cron entry: API/file → xlsx → Mongo → tags
+scripts/migrate-collections.mjs # one-time idempotent collection renames
 ```
 
 **Rule:** `page.tsx` stays thin — new UI goes into `src/components/members/`, never inline back into the page.
@@ -128,11 +143,16 @@ scripts/import-xlsx.mjs # Importer — computes ancestor_ids + all subtree aggre
 
 ## The Big Picture
 
-Static xlsx → importer builds a tree and **precomputes every subtree aggregate** (`network_size`, `subtree_depth`, `direct/indirect_investors`, investment + turnover sums, `direct_earners`, `network_earners`, `ancestor_ids`) → Mongo stores docs → `views.ts` translates URL params into one filter/sort/paginate query → server components render table (desktop) or cards (mobile). Member modal drills down via `ancestor_ids` (breadcrumb) and `parent_id`/`ancestor_ids` (lists).
+Two dataset pipelines, one UI layer:
+
+- **nexamine** — static xlsx → `import-xlsx.mjs` builds the tree and **precomputes every subtree aggregate** → `nexamine_members`.
+- **nexamarket** — every 6h: `sync-nexamarket.mjs` calls `GET /api/internal/nexa-users-export` on nexa.market (CRON_SECRET auth) → rebuilds `nexamarket_users.xlsx` → `import-nexa-users.mjs` writes Member-shaped docs (+nexa extras + embedded `orders[]` history) to `nexamarket_members` and **cross-tags both collections** (`in_nexamine`/`in_nexamarket`, matched by normalized email OR phone — full or last-10-digit).
+
+`colFor(dataset)` picks the collection → `views.ts` translates URL params into one filter/sort/paginate query → server components render table (desktop) or cards (mobile). Member modal drills down via `ancestor_ids` (breadcrumb) and `parent_id`/`ancestor_ids` (lists); nexamarket adds an `ms=orders` tab rendering the embedded order history (paid + rejected/unpaid).
 
 ### URL params (entire app state — every URL is shareable)
 
-`tab` dataset · `q` search · `seg` segment · `sort`+`dir`+`top` · `minInv/maxInv/minTurn/minNet/maxNet/minDir/minDirInv/minIndInv` ranges · `ratio` · `act` · `country` · `em`/`email` · `parent` (direct children of ID) · `upline` (any-level subtree of ID) · `jfrom/jto/afrom/ato` date ranges · `page` · `f=1` filter popup open · `m`/`ms`/`mp` modal member/tab/page · `t` standalone full-screen tree popup (layers above the modal — `t` + `m` can coexist).
+`tab` dataset · `q` search · `seg` segment · `sort`+`dir`+`top` · `minInv/maxInv/minTurn/minNet/maxNet/minDir/minDirInv/minIndInv` ranges · `ratio` · `act` · `country` · `em`/`email` · `parent` (direct children of ID) · `upline` (any-level subtree of ID) · `jfrom/jto/afrom/ato` date ranges · `page` · `f=1` filter popup open · `m`/`ms`/`mp` modal member/tab/page (`ms=orders` is nexamarket-only) · `t` standalone full-screen tree popup (layers above the modal — `t` + `m` can coexist). Extra `seg` values: `earns_no_buy`, `bought_no_referral`, `cross` (present in both platforms — field flips per dataset).
 
 ---
 
@@ -157,9 +177,15 @@ Each member's `turnover_cents` is **already cumulative over their whole subtree*
 - `depth` = level from root; `subtree_depth` = max levels below the member.
 - **Dates stored as UTC wall-time** — `Date.UTC(...)` of the xlsx's `dd-mm-yyyy` fields. `fmtDate` renders via `toISOString()` and the date filters parse `YYYY-MM-DD` as UTC — all three must stay UTC-consistent. Parsing into local time once shifted ~1,045 rows a day back.
 
+### Metric semantics — nexamarket mapping
+
+`investment_cents` = own bought **INR** (per-currency fields keep NPR/USDT/USDC); `turnover_cents` = own + network INR bought (still cumulative — never sum); `activated_at` = first paid order date; "earners" = members with referral income > 0 (fiat + NEXA); "investors" = buyers. All nexa_* fields are raw NEXA integers; all *_cents fields are fiat cents; `₹` prefix for INR, `NPR`/`USDT` spelled out.
+
 ### Known-good numbers (sanity check after any data/query change)
 
-26,287 members · 459 investors · 214 earners · 62 countries · $63,220 invested · $34,790 turnover · 156 no-email · BKJ (`BHQ2PD`): 23 directs, 20,157 network, 209 net earners · Oct-2025 joins 5,938.
+**nexamine:** 26,287 members · 459 investors · 214 earners · 62 countries · $63,220 invested · $34,790 turnover · 156 no-email · BKJ (`BHQ2PD`): 23 directs, 20,157 network, 209 net earners · Oct-2025 joins 5,938.
+
+**nexamarket** (2026-12-28 sync): 1,865 users · 1,109 buyers · 6,357 orders (3,552 paid / 2,805 rejected) · ₹27.87L INR bought · 41.76B NEXA bought · 38 earns-no-buy · 854 bought-no-referral · 422 also in nexamine / 396 nexamine members in market.
 
 ---
 
@@ -250,6 +276,9 @@ All styling in `globals.css`. Dark theme:
 | Var | Where | Purpose |
 |---|---|---|
 | `MONGODB_URI` | `.env` (gitignored) / Vercel env | Mongo connection string. Local default falls back to `mongodb://localhost:27017` (docker `zoom_mongo`) |
+| `NEXAMARKET_EXPORT_URL` | `.env` / server `.env` | nexa.market internal export endpoint for the 6h sync |
+| `NEXAMARKET_EXPORT_KEY` | `.env` / server `.env` | shared secret — equals nexa.market's `CRON_SECRET`; sent as `x-cron-secret` + Bearer |
+| `NEXAMARKET_EXPORT_FILE` | optional | skip HTTP — sync from a local export JSON |
 
 ---
 

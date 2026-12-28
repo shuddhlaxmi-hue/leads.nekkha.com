@@ -123,7 +123,7 @@ for (const [id, r] of src) {
 // ---- compare with DB ----
 const client = new MongoClient(MONGODB_URI);
 await client.connect();
-const col = client.db().collection('members');
+const col = client.db().collection('nexamine_members');
 const dbDocs = await col.find({ dataset: DATASET }).toArray();
 console.log(`db docs: ${dbDocs.length}`);
 

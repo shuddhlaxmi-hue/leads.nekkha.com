@@ -184,6 +184,18 @@ td.m-name { max-width: 220px; }
 }
 .badge.inv { background: rgba(46, 189, 133, 0.15); color: var(--green); }
 .badge.noinv { background: rgba(139, 148, 165, 0.12); color: var(--muted); }
+.badge.mine { background: rgba(79, 156, 249, 0.16); color: var(--blue); }
+.badge.mkt { background: rgba(240, 185, 11, 0.16); color: var(--accent); }
+
+/* ---------- nexa orders history (member popup) ---------- */
+.ords { display: flex; flex-direction: column; gap: 8px; }
+.ord {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 12px;
+}
+.ord-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+.ord-main { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; font-size: 14px; }
+.ord-sub { margin-top: 4px; font-size: 11px; }
 
 /* ---------- mobile cards ---------- */
 .cards { display: flex; flex-direction: column; gap: 8px; }

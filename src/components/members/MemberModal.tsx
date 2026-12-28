@@ -2,19 +2,22 @@ import type { DatasetId } from '@/lib/db';
 import { getMember, getAncestors, getDownline, PAGE_SIZE } from '@/lib/views';
 import { fmtMoney, fmtDate } from '@/lib/format';
 import { hrefFor, type QueryParams } from './shared';
-import { Stat, Count, Money, PhoneCell, moneyCls, cntCls } from './bits';
+import { Stat, Count, Money, PhoneCell, moneyCls, cntCls, CrossTag } from './bits';
 import { MailIcon } from './icons';
 import { MemberCard } from './MemberCard';
+import { NexaOrdersHistory, NexaStats } from './NexaExtras';
 
-// Full-page member popup — header + breadcrumb stay fixed; 3 tabs:
-// General Overview (stat grid), Direct Referral, Full Network (paginated lists).
+// Full-page member popup — header + breadcrumb stay fixed; tabs:
+// General Overview (stat grid), Direct Referral, Full Network (paginated lists),
+// Orders (nexamarket only — full order history incl. rejected/unpaid).
 export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: DatasetId }) {
   const m = await getMember(dataset, p.m!);
   if (!m) return null;
-  const tab = p.ms === 'directs' || p.ms === 'tree' ? p.ms : 'ov';
+  const isNexa = dataset === 'nexamarket';
+  const tab = p.ms === 'directs' || p.ms === 'tree' || (isNexa && p.ms === 'orders') ? p.ms : 'ov';
   const mp = Math.max(1, parseInt(p.mp ?? '1', 10) || 1);
   const ancestors = await getAncestors(dataset, m.ancestor_ids ?? []);
-  const downline = tab === 'ov' ? null
+  const downline = tab === 'ov' || tab === 'orders' ? null
     : await getDownline(m, tab, mp, { network_size: -1, investment_cents: -1 });
   const base = { ...p, m: m._id };
 
@@ -23,7 +26,7 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
       <div className="mmodal">
         <div className="mhead">
           <div>
-            <div className="mtitle">{m.name || '—'} <span className="uid">{m._id}</span></div>
+            <div className="mtitle">{m.name || '—'} <CrossTag m={m} /> <span className="uid">{m._id}</span></div>
             <div className="msub">
               {m.country} · Level {m.depth} · Joined <span className="dt">{fmtDate(m.registered_at)}</span> · Activated <span className="dt">{fmtDate(m.activated_at)}</span>
             </div>
@@ -55,10 +58,22 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
           <a className={`mtab ${tab === 'tree' ? 'on' : ''}`} href={hrefFor(base, { ms: 'tree', mp: undefined })}>
             Full Network ({m.network_size.toLocaleString('en-IN')})
           </a>
+          {isNexa && (
+            <a className={`mtab ${tab === 'orders' ? 'on' : ''}`} href={hrefFor(base, { ms: 'orders', mp: undefined })}>
+              Orders ({(m.orders?.length ?? 0).toLocaleString('en-IN')})
+            </a>
+          )}
           <a className="mtab" href={hrefFor(base, { t: m._id })}>
             Tree ⌄
           </a>
         </div>
+
+        {(m.earns_no_buy || m.bought_no_referral) && tab === 'ov' && (
+          <div className="activechips" style={{ marginTop: 8 }}>
+            {m.earns_no_buy && <span className="achip">Earns Without Buying</span>}
+            {m.bought_no_referral && <span className="achip">Bought Without Referral Income</span>}
+          </div>
+        )}
 
         {tab === 'ov' ? (
           <div className="mstats">
@@ -95,7 +110,10 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
                 <Stat label="Directs turnover" value={`$${fmtMoney(m.directs_turnover_cents)}`} cls={moneyCls(m.directs_turnover_cents)} />
               </div>
             </div>
+            {isNexa && <NexaStats m={m} />}
           </div>
+        ) : tab === 'orders' ? (
+          <NexaOrdersHistory m={m} />
         ) : (
           <>
             {downline!.rows.length === 0 ? (
