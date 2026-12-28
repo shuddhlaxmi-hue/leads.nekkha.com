@@ -57,7 +57,10 @@ export function MemberCard({ m, p }: { m: Member; p: QueryParams }) {
         </div>
       </div>
       <div className="mc-date">Joined <span className="dt">{fmtDate(m.registered_at)}</span> · Activated <span className="dt">{fmtDate(m.activated_at)}</span></div>
-      <a className="mc-view" href={hrefFor(p, { m: m._id, ms: undefined, mp: undefined })}>View Detail →</a>
+      <div className="mc-actions">
+        <a className="mc-view" href={hrefFor(p, { m: m._id, ms: undefined, mp: undefined })}>View Detail →</a>
+        <a className="mc-tree" href={hrefFor(p, { m: m._id, ms: 'dtree', mp: undefined })}>Tree ⌄</a>
+      </div>
     </div>
   );
 }

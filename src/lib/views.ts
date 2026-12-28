@@ -234,3 +234,53 @@ export async function getDownline(
     .toArray()) as unknown as Member[];
   return { rows, total, page: safePage, pageCount };
 }
+
+// ---------- downline tree (hierarchical, BFS by levels) ----------
+// Fetches children level-by-level (`parent_id $in` — indexed) up to maxDepth
+// relative levels. Renders at most perParent children per node (sorted by
+// network_size desc) and stops expanding once `budget` nodes are collected.
+export type DownlineTree = {
+  byParent: Map<string, Member[]>;   // rendered children per parent id
+  totals: Map<string, number>;       // true child count per parent id
+  rendered: number;
+  truncated: boolean;
+};
+
+export async function getDownlineTree(
+  member: Member,
+  maxDepth = 10,
+  perParent = 15,
+  budget = 400
+): Promise<DownlineTree> {
+  const col = membersCol();
+  const byParent = new Map<string, Member[]>();
+  const totals = new Map<string, number>();
+  let frontier = [member._id];
+  let rendered = 0;
+  let truncated = false;
+
+  for (let level = 1; level <= maxDepth && frontier.length && rendered < budget; level++) {
+    const rows = (await col
+      .find({ dataset: member.dataset, parent_id: { $in: frontier } })
+      .toArray()) as unknown as Member[];
+    const grouped = new Map<string, Member[]>();
+    for (const r of rows) {
+      const pid = r.parent_id!;
+      if (!grouped.has(pid)) grouped.set(pid, []);
+      grouped.get(pid)!.push(r);
+    }
+    const next: string[] = [];
+    for (const pid of frontier) {
+      const kids = (grouped.get(pid) ?? []).sort((a, b) => b.network_size - a.network_size);
+      totals.set(pid, kids.length);
+      const room = budget - rendered;
+      const shown = kids.slice(0, Math.min(perParent, room));
+      byParent.set(pid, shown);
+      rendered += shown.length;
+      if (shown.length < kids.length) truncated = true;
+      for (const k of shown) next.push(k._id);
+    }
+    frontier = next;
+  }
+  return { byParent, totals, rendered, truncated };
+}
