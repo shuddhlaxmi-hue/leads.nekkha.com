@@ -70,11 +70,11 @@ Internal analytics dashboard for the NEXA Mine member tree. Read-only; data is a
 
 ## Deployment & DB Sync — Command Reference
 
-**Production: https://leads.nekkha.com** — AWS EC2 (`ssh nekkha-aws`, 13.207.64.144), code at `~/leads.nekkha.com`, PM2 app `leads` on **port 4800** (yatra=4600, eduturbo=4700, nekkha=4100, zoom=4200), nginx site `/etc/nginx/sites-available/leads.nekkha.com`, Let's Encrypt cert (auto-renews).
+**Production: https://leads.nekkha.com** — AWS EC2 (`ssh nekkha-aws`, 13.207.64.144), code at `~/leads.nekkha.com` (git clone of `git@github.com:shuddhlaxmi-hue/leads.nekkha.com.git`), PM2 app `leads` on **port 4800** (yatra=4600, eduturbo=4700, nekkha=4100, zoom=4200), nginx site `/etc/nginx/sites-available/leads.nekkha.com`, Let's Encrypt cert (auto-renews).
 
 | Task | Command |
 |---|---|
-| Deploy to prod | `npm run prod:deploy` — rsync (no git remote) → `npm ci && build && pm2 restart` on server |
+| Deploy to prod | `npm run prod:deploy` — `git push` → server `git pull && npm ci && build && pm2 restart` (server `.env` is gitignored — survives pulls) |
 | SSH to server | `npm run connect` |
 | PM2 logs | `npm run pm2:logs` (runs ON the server via ssh or locally on server) |
 | Prod DB | Docker `leads_nekkha_mongo` on EC2, bound to `127.0.0.1:27017` only (no auth, not exposed). Volume `leads_nekkha_mongo_data`. |
