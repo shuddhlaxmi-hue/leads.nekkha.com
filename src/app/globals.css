@@ -155,10 +155,10 @@ th a:hover { color: var(--accent); }
 th.sorted a { color: var(--accent); }
 tbody tr:hover { background: var(--panel-2); }
 td.num, th.num { text-align: right; }
-td.m-name { max-width: 220px; }
+td.m-name { max-width: 220px; overflow: hidden; }
 .mlink .nm { font-weight: 600; color: var(--blue); overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
 .mlink:hover .nm { text-decoration: underline; }
-.mlink .uid { color: var(--muted); font-size: 11px; }
+.mlink .uid { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
 
 .phone { display: inline-flex; gap: 6px; align-items: center; }
 .phone a {
