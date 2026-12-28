@@ -1,6 +1,6 @@
 import type { Member } from '@/lib/db';
 import { fmtMoney, fmtDate } from '@/lib/format';
-import { StatRow, moneyCls, cntCls } from './bits';
+import { StatRow, moneyCls, cntCls, nexaCls } from './bits';
 
 const nexa = (n?: number) => (n ?? 0).toLocaleString('en-IN');
 const inr = (c?: number) => `₹${fmtMoney(c ?? 0)}`;
@@ -28,19 +28,19 @@ export function NexaStats({ m }: { m: Member }) {
       <div className="nxgrp">
         <div className="mgh">NEXA</div>
         <div className="nxpanel">
-          <StatRow label="Bought" value={nexa(m.nexa_bought)} cls={cntCls(m.nexa_bought ?? 0)} />
-          <StatRow label="Income (paid)" value={nexa(m.nexa_income_paid)} cls={cntCls(m.nexa_income_paid ?? 0)} />
-          <StatRow label="Income (pending)" value={nexa(m.nexa_income_pending)} cls={cntCls(m.nexa_income_pending ?? 0)} />
-          <StatRow label="Subscription" value={nexa(m.subscription_nexa)} cls={cntCls(m.subscription_nexa ?? 0)} />
-          <StatRow label="Total" value={nexa(m.nexa_total)} cls={cntCls(m.nexa_total ?? 0)} />
+          <StatRow label="Bought" value={nexa(m.nexa_bought)} cls={nexaCls(m.nexa_bought ?? 0)} />
+          <StatRow label="Income (paid)" value={nexa(m.nexa_income_paid)} cls={nexaCls(m.nexa_income_paid ?? 0)} />
+          <StatRow label="Income (pending)" value={nexa(m.nexa_income_pending)} cls={nexaCls(m.nexa_income_pending ?? 0)} />
+          <StatRow label="Subscription" value={nexa(m.subscription_nexa)} cls={nexaCls(m.subscription_nexa ?? 0)} />
+          <StatRow label="Total" value={nexa(m.nexa_total)} cls={nexaCls(m.nexa_total ?? 0)} />
         </div>
       </div>
       <div className="nxgrp">
         <div className="mgh">NEXA — Network</div>
         <div className="nxpanel">
-          <StatRow label="Network bought" value={nexa(m.network_nexa_bought)} cls={cntCls(m.network_nexa_bought ?? 0)} />
-          <StatRow label="Network income" value={nexa(m.network_nexa_income)} cls={cntCls(m.network_nexa_income ?? 0)} />
-          <StatRow label="Direct income" value={nexa(m.direct_nexa_income)} cls={cntCls(m.direct_nexa_income ?? 0)} />
+          <StatRow label="Network bought" value={nexa(m.network_nexa_bought)} cls={nexaCls(m.network_nexa_bought ?? 0)} />
+          <StatRow label="Network income" value={nexa(m.network_nexa_income)} cls={nexaCls(m.network_nexa_income ?? 0)} />
+          <StatRow label="Direct income" value={nexa(m.direct_nexa_income)} cls={nexaCls(m.direct_nexa_income ?? 0)} />
         </div>
       </div>
       <div className="nxgrp">
@@ -88,7 +88,7 @@ export function NexaOrdersHistory({ m }: { m: Member }) {
             <b className={o.paid ? 'pos' : 'neg'}>
               {o.amount.toLocaleString('en-IN')} {o.currency}
             </b>
-            <span className="acc">{o.nexa.toLocaleString('en-IN')} NEXA</span>
+            <span className="nexa">{o.nexa.toLocaleString('en-IN')} NEXA</span>
           </div>
           <div className="ord-sub">
             <span className="dt">{fmtDate(o.at)}</span>

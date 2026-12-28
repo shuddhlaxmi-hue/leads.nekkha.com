@@ -6,6 +6,7 @@ import { PhoneIcon, WaIcon, MailIcon } from './icons';
 // ---------- color helpers (convention: money→green, counts→yellow, 0→gray, neg→red) ----------
 export const moneyCls = (n: number) => (n > 0 ? 'pos' : n < 0 ? 'neg' : 'dim');
 export const cntCls = (n: number) => (n > 0 ? 'acc' : 'dim');
+export const nexaCls = (n: number) => (n > 0 ? 'nexa' : 'dim');
 
 export function Count({ n }: { n: number }) {
   return n > 0

@@ -1,7 +1,7 @@
 import type { Member } from '@/lib/db';
 import { fmtMoney, fmtDate } from '@/lib/format';
 import { hrefFor, curSym, type QueryParams } from './shared';
-import { PhoneCell, moneyCls, cntCls, CrossTag, fiatText } from './bits';
+import { PhoneCell, moneyCls, cntCls, nexaCls, CrossTag, fiatText } from './bits';
 import { MailIcon } from './icons';
 
 const fmtNexa = (n?: number) => (n ?? 0).toLocaleString('en-IN');
@@ -80,9 +80,9 @@ export function MemberCard({ m, p }: { m: Member; p: QueryParams }) {
             <>
               <div className="mgrp">
                 <div className="mgh">NEXA</div>
-                {cell('Bought', fmtNexa(m.nexa_bought), cntCls(m.nexa_bought ?? 0))}
-                {cell('Income', fmtNexa(m.nexa_income_paid), cntCls(m.nexa_income_paid ?? 0))}
-                {cell('Total', fmtNexa(m.nexa_total), cntCls(m.nexa_total ?? 0))}
+                {cell('Bought', fmtNexa(m.nexa_bought), nexaCls(m.nexa_bought ?? 0))}
+                {cell('Income', fmtNexa(m.nexa_income_paid), nexaCls(m.nexa_income_paid ?? 0))}
+                {cell('Total', fmtNexa(m.nexa_total), nexaCls(m.nexa_total ?? 0))}
               </div>
               <div className="mgrp">
                 <div className="mgh">Fiat Income</div>

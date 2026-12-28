@@ -131,6 +131,7 @@ a { color: inherit; text-decoration: none; }
 .pos { color: var(--green); }
 .neg { color: var(--red); }
 .acc { color: var(--accent); }
+.nexa { color: #f97316; }
 .dt { color: var(--blue); }
 
 /* ---------- table ---------- */
