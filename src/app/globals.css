@@ -209,11 +209,19 @@ td.m-name { max-width: 220px; }
 .mc-head .mlink { min-width: 0; }
 .mc-head .nm { font-size: 14px; }
 .mc-stats {
-  display: grid; grid-template-columns: 1fr 1fr;
-  gap: 10px; margin-top: 10px;
+  display: flex; flex-direction: column;
+  gap: 8px; margin-top: 10px;
 }
-.mc-stats .mcol { display: flex; flex-direction: column; gap: 10px; }
-.mc-stats .mgrp { gap: 4px; }
+details.mgrp { padding: 0; }
+details.mgrp > summary.mgh {
+  list-style: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 10px;
+}
+details.mgrp > summary.mgh::-webkit-details-marker { display: none; }
+details.mgrp > summary.mgh::after { content: '▾'; color: var(--muted); font-size: 11px; }
+details.mgrp[open] > summary.mgh::after { transform: rotate(180deg); }
+.mgrp-body { padding: 0 10px 8px; display: flex; flex-direction: column; gap: 4px; }
 .mgrp {
   display: flex; flex-direction: column; gap: 10px;
   border: 1px solid var(--border); border-radius: 10px;

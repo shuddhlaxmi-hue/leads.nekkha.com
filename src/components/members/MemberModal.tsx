@@ -97,28 +97,46 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
               </div>
             </div>
             <div className="mcol">
-              <div className="mgrp">
-                <div className="mgh">Money</div>
-                <Stat label="Invested" value={fiatText(dataset, m.investment_cents, m.bought_usdt_cents, m.bought_npr_cents)}
-                  cls={moneyCls(m.investment_cents + (m.bought_usdt_cents ?? 0) + (m.bought_npr_cents ?? 0))} />
-                <Stat label="Turnover" value={fiatText(dataset, m.turnover_cents, m.turnover_usdt_cents, m.turnover_npr_cents)}
-                  cls={moneyCls(m.turnover_cents + (m.turnover_usdt_cents ?? 0) + (m.turnover_npr_cents ?? 0))} />
-                <Stat label="Net gain" value={`${m.net_gain_cents >= 0 ? '+' : '−'}${fiatText(dataset, Math.abs(m.net_gain_cents), m.network_bought_usdt_cents, m.network_bought_npr_cents)}`}
-                  cls={moneyCls(m.net_gain_cents)} />
-              </div>
-              <div className="mgrp">
-                <div className="mgh">Downline{isNexa ? '' : ` ${cur}`}</div>
-                <Stat label="Direct inv." value={fiatText(dataset, m.direct_investment_cents, m.direct_bought_usdt_cents, m.direct_bought_npr_cents)}
-                  cls={moneyCls(m.direct_investment_cents + (m.direct_bought_usdt_cents ?? 0) + (m.direct_bought_npr_cents ?? 0))} />
-                <Stat label="Indirect inv." value={fiatText(dataset, m.indirect_investment_cents,
-                    (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0),
-                    (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0))}
-                  cls={moneyCls(m.indirect_investment_cents + (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0) + (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0))} />
-                <Stat label="Network inv." value={fiatText(dataset, m.network_investment_cents, m.network_bought_usdt_cents, m.network_bought_npr_cents)}
-                  cls={moneyCls(m.network_investment_cents + (m.network_bought_usdt_cents ?? 0) + (m.network_bought_npr_cents ?? 0))} />
-                <Stat label="Directs turnover" value={fiatText(dataset, m.directs_turnover_cents, m.directs_turnover_usdt_cents, m.directs_turnover_npr_cents)}
-                  cls={moneyCls(m.directs_turnover_cents + (m.directs_turnover_usdt_cents ?? 0) + (m.directs_turnover_npr_cents ?? 0))} />
-              </div>
+              {isNexa ? (
+                <div className="mgrp">
+                  <div className="mgh">Bought</div>
+                  <Stat label="Own bought" value={fiatText(dataset, m.investment_cents, m.bought_usdt_cents, m.bought_npr_cents)}
+                    cls={moneyCls(m.investment_cents + (m.bought_usdt_cents ?? 0) + (m.bought_npr_cents ?? 0))} />
+                  <Stat label="Direct bought" value={fiatText(dataset, m.direct_investment_cents, m.direct_bought_usdt_cents, m.direct_bought_npr_cents)}
+                    cls={moneyCls(m.direct_investment_cents + (m.direct_bought_usdt_cents ?? 0) + (m.direct_bought_npr_cents ?? 0))} />
+                  <Stat label="Indirect bought" value={fiatText(dataset, m.indirect_investment_cents,
+                      (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0),
+                      (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0))}
+                    cls={moneyCls(m.indirect_investment_cents + (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0) + (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0))} />
+                  <Stat label="Network bought" value={fiatText(dataset, m.network_investment_cents, m.network_bought_usdt_cents, m.network_bought_npr_cents)}
+                    cls={moneyCls(m.network_investment_cents + (m.network_bought_usdt_cents ?? 0) + (m.network_bought_npr_cents ?? 0))} />
+                </div>
+              ) : (
+                <>
+                  <div className="mgrp">
+                    <div className="mgh">Money</div>
+                    <Stat label="Invested" value={fiatText(dataset, m.investment_cents, m.bought_usdt_cents, m.bought_npr_cents)}
+                      cls={moneyCls(m.investment_cents + (m.bought_usdt_cents ?? 0) + (m.bought_npr_cents ?? 0))} />
+                    <Stat label="Turnover" value={fiatText(dataset, m.turnover_cents, m.turnover_usdt_cents, m.turnover_npr_cents)}
+                      cls={moneyCls(m.turnover_cents + (m.turnover_usdt_cents ?? 0) + (m.turnover_npr_cents ?? 0))} />
+                    <Stat label="Net gain" value={`${m.net_gain_cents >= 0 ? '+' : '−'}${fiatText(dataset, Math.abs(m.net_gain_cents), m.network_bought_usdt_cents, m.network_bought_npr_cents)}`}
+                      cls={moneyCls(m.net_gain_cents)} />
+                  </div>
+                  <div className="mgrp">
+                    <div className="mgh">Downline {cur}</div>
+                    <Stat label="Direct inv." value={fiatText(dataset, m.direct_investment_cents, m.direct_bought_usdt_cents, m.direct_bought_npr_cents)}
+                      cls={moneyCls(m.direct_investment_cents + (m.direct_bought_usdt_cents ?? 0) + (m.direct_bought_npr_cents ?? 0))} />
+                    <Stat label="Indirect inv." value={fiatText(dataset, m.indirect_investment_cents,
+                        (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0),
+                        (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0))}
+                      cls={moneyCls(m.indirect_investment_cents + (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0) + (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0))} />
+                    <Stat label="Network inv." value={fiatText(dataset, m.network_investment_cents, m.network_bought_usdt_cents, m.network_bought_npr_cents)}
+                      cls={moneyCls(m.network_investment_cents + (m.network_bought_usdt_cents ?? 0) + (m.network_bought_npr_cents ?? 0))} />
+                    <Stat label="Directs turnover" value={fiatText(dataset, m.directs_turnover_cents, m.directs_turnover_usdt_cents, m.directs_turnover_npr_cents)}
+                      cls={moneyCls(m.directs_turnover_cents + (m.directs_turnover_usdt_cents ?? 0) + (m.directs_turnover_npr_cents ?? 0))} />
+                  </div>
+                </>
+              )}
             </div>
             {isNexa && <NexaStats m={m} />}
           </div>
