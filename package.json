@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "import": "node scripts/import-xlsx.mjs",
-    "sync:nexa": "node scripts/sync-nexamarket.mjs",
+    "sync:nexa": "node --env-file-if-exists=.env scripts/sync-nexamarket.mjs",
     "db:migrate-collections": "node scripts/migrate-collections.mjs",
     "deploy": "git pull && npm ci && npm run build && npm run pm2:restart",
     "prod:deploy": "git push && ssh nekkha-aws \"[ -s ~/.nvm/nvm.sh ] && . ~/.nvm/nvm.sh >/dev/null 2>&1; cd ~/leads.nekkha.com && npm run deploy && pm2 logs leads --lines 100 --nostream\"",

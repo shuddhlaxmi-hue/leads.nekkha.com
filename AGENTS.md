@@ -63,8 +63,8 @@ Internal analytics dashboard for the NEXA Mine member tree. Read-only; data is a
 | Prod serve (local) | `npx next start -p 3001` — **`npm start` crashes** (defaults to :3000, EADDRINUSE) |
 | Typecheck | `npx tsc --noEmit` — must be zero errors |
 | Import data (nexamine) | `node scripts/import-xlsx.mjs <file.xlsx>` |
-| Sync nexamarket | `npm run sync:nexa` (`node scripts/sync-nexamarket.mjs [export.json]`) — API mode needs `NEXAMARKET_EXPORT_URL` + `NEXAMARKET_EXPORT_KEY`; file mode takes a JSON arg. Rebuilds `nexamarket_users.xlsx` + re-imports + cross-tags |
-| **Prod cron (6h)** | crontab on EC2: `7 */6 * * * cd ~/leads.nekkha.com && /usr/bin/env node scripts/sync-nexamarket.mjs >> /var/log/nexa-sync.log 2>&1` (requires the two env vars in server `.env`) |
+| Sync nexamarket | `npm run sync:nexa` (`node --env-file-if-exists=.env scripts/sync-nexamarket.mjs [export.json]`) — API mode needs `NEXAMARKET_EXPORT_URL` + `NEXAMARKET_EXPORT_KEY` (auto-loaded from `.env` when present); file mode takes a JSON arg. Rebuilds `nexamarket_users.xlsx` + re-imports + cross-tags |
+| **Prod cron (6h)** | crontab on EC2: `7 */6 * * * . ~/.nvm/nvm.sh && cd ~/leads.nekkha.com && npm run sync:nexa >> ~/logs/nexa-sync.log 2>&1` (requires the two env vars in server `.env`) |
 | Build xlsx only | `node scripts/build-nexa-users-xlsx.mjs <export.json> [out.xlsx]` |
 | Collection rename | `node scripts/migrate-collections.mjs` — idempotent `members`→`nexamine_members`, `nexa_users`→`nexamarket_members` (run once on prod) |
 | **Audit DB vs xlsx** | `node scripts/audit-db.mjs` — independently recomputes every metric; must print `ALL METRIC FIELDS MATCH` + 0 issues |
