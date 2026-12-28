@@ -4,7 +4,8 @@
 //   1. Fetches the export dataset — from the nexa.market internal API
 //      (NEXAMARKET_EXPORT_URL + NEXAMARKET_EXPORT_KEY) or a local JSON file
 //      (CLI arg / NEXAMARKET_EXPORT_FILE).
-//   2. Rebuilds nexamarket_users.xlsx (kept as the artifact the DB mirrors).
+//   2. Keeps only `onboarded` users (incomplete signups carry no data) and
+//      rebuilds nexamarket_users.xlsx (kept as the artifact the DB mirrors).
 //   3. Imports everything into the `nexamarket_members` collection and cross-tags
 //      both directions (in_nexamine / in_nexamarket) against `members`.
 //
@@ -51,8 +52,43 @@ async function fetchDataset() {
   return res.json();
 }
 
+// Only onboarded nexa.market users belong in the directory — the rest are
+// incomplete signups with no orders, no tree position and no income.
+function filterOnboarded(data) {
+  const users = (data.users || []).filter((u) => u.onboarded === true);
+  const keep = new Set(users.map((u) => u.user_id));
+  const orders = (data.orders || []).filter((o) => keep.has(o.user_id));
+  const r2 = (n) => Math.round(n * 100) / 100;
+  const sum = (f) => users.reduce((a, u) => a + (u[f] || 0), 0);
+  const cnt = (f) => users.filter((u) => u[f]).length;
+  data.summary = {
+    ...data.summary,
+    total_users: users.length,
+    total_buyers: users.filter((u) => u.paid_orders > 0).length,
+    total_orders: orders.length,
+    total_paid_orders: sum('paid_orders'),
+    total_rejected_orders: sum('rejected_orders'),
+    total_bought_inr: r2(sum('bought_inr')),
+    total_bought_npr: r2(sum('bought_npr')),
+    total_bought_usdt: r2(sum('bought_usdt')),
+    total_nexa_bought: sum('nexa_bought'),
+    total_nexa_income_paid: sum('nexa_income_paid'),
+    total_fiat_income_inr: r2(sum('fiat_income_inr')),
+    total_fiat_income_npr: r2(sum('fiat_income_npr')),
+    total_fiat_withdrawn_inr: r2(sum('fiat_withdrawn_inr')),
+    total_wd_requests: sum('wd_requests'),
+    total_wd_pending_amount: r2(sum('wd_pending_amount')),
+    users_earns_no_buy: cnt('earns_no_buy'),
+    users_bought_no_referral: cnt('bought_no_referral'),
+  };
+  data.users = users;
+  data.orders = orders;
+  return data;
+}
+
 export async function syncNexaMarket() {
-  const data = await fetchDataset();
+  const data = filterOnboarded(await fetchDataset());
+  console.log(`onboarded only: ${data.users.length} users / ${data.orders.length} orders`);
 
   writeFileSync(JSON_PATH, JSON.stringify(data));
   const x = buildNexaUsersXlsx(data, XLSX_PATH);
