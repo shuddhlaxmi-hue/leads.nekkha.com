@@ -83,7 +83,7 @@ export async function TreePopup({ p, dataset }: { p: QueryParams; dataset: Datas
           <a className="x big" href={hrefFor(p, { t: undefined })}>✕</a>
         </div>
         <div className="trhead">
-          <span className="dim">Drag to pan · scroll to zoom · node click = member detail · "+N more" = us node ka tree kholta hai</span>
+          <span className="dim">Drag to pan · scroll to zoom · node click = member detail · node ke edge pe +/− = subtree kholna/band karna · "+N more" = us node ka tree</span>
         </div>
         <TreeChart data={data} />
         {tree.truncated && (
