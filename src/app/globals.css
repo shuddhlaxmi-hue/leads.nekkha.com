@@ -235,8 +235,8 @@ details.mgrp[open] > summary.mgh::after { transform: rotate(180deg); }
   padding: 6px 0;
 }
 .mcc + .mcc { border-top: 1px solid var(--border); }
-.mcc span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-.mcc b { font-size: 13.5px; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+.mcc span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; flex-shrink: 0; }
+.mcc b { font-size: 13.5px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .mc-date { margin-top: 10px; font-size: 11px; color: var(--muted); }
 .mc-date .dt { font-weight: 600; }
 .mc-actions { display: flex; gap: 8px; margin-top: 10px; }
@@ -606,8 +606,8 @@ details.adv .fgrid { margin-top: 8px; }
   padding: 9px 12px;
 }
 .srow + .srow { border-top: 1px solid var(--border); }
-.srow .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
-.srow .v { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+.srow .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; white-space: nowrap; flex-shrink: 0; }
+.srow .v { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 
 .mtabs {
   display: flex; margin: 12px 0 8px;
@@ -628,7 +628,6 @@ details.adv .fgrid { margin-top: 8px; }
   .page { padding: 20px 20px 60px; }
   .topbar h1 { font-size: 22px; }
   .mstats { gap: 14px; }
-  .nxrows { grid-template-columns: 1fr 1fr; align-items: start; }
   .mmodal { padding: 20px 20px 60px; }
   .overlay { padding-top: 8vh; }
 }
