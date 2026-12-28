@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 function useOutsideClose(ref: React.RefObject<HTMLElement | null>, open: boolean, close: () => void) {
   useEffect(() => {
@@ -28,14 +29,15 @@ export function Hint({ text, example }: { text: string; example?: string }) {
   return (
     <span className="hint">
       <span className="hint-i" aria-label="What is this?" onClick={(e) => { stop(e); setOpen(true); }}>?</span>
-      {open && (
+      {open && createPortal(
         <span className="hint-overlay" onClick={(e) => { stop(e); setOpen(false); }}>
           <span className="hint-box" onClick={stop}>
             <span className="hint-text">{text}</span>
             {example && <span className="hint-ex"><b>Example:</b> {example}</span>}
             <span className="hint-close">Tap anywhere to close</span>
           </span>
-        </span>
+        </span>,
+        document.body,
       )}
     </span>
   );
