@@ -43,6 +43,26 @@ export function Hint({ text, example }: { text: string; example?: string }) {
   );
 }
 
+// ---------- collapse/expand all stat groups ----------
+
+export function GrpToggle() {
+  const [open, setOpen] = useState(true);
+  return (
+    <button
+      type="button"
+      className="grp-toggle"
+      onClick={(e) => {
+        const box = (e.currentTarget as HTMLElement).closest('.mc-stats, .nxrows, .mstats');
+        const target = !open;
+        box?.querySelectorAll('details.mgrp').forEach((d) => { (d as HTMLDetailsElement).open = target; });
+        setOpen(target);
+      }}
+    >
+      {open ? 'Collapse all ▴' : 'Expand all ▾'}
+    </button>
+  );
+}
+
 // ---------- custom select ----------
 
 export function Select({ name, defaultValue, options }: {

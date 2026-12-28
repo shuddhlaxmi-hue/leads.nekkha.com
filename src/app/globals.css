@@ -237,12 +237,20 @@ details.mgrp[open] > summary.mgh::after { transform: rotate(180deg); background:
 }
 .mgrp + .mgrp { margin-top: 2px; }
 .mgh { font-size: 9.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1.2px; }
+.grp-row { display: flex; justify-content: flex-end; }
+.nxrows > .grp-row { grid-column: 1 / -1; }
+.grp-toggle {
+  background: none; border: 1px solid var(--border); border-radius: 8px;
+  color: var(--muted); font-size: 10.5px; font-weight: 600;
+  padding: 3px 10px; cursor: pointer; letter-spacing: 0.4px;
+}
+.grp-toggle:hover { color: var(--accent); border-color: var(--accent-dim); }
 .mcc {
   display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
   padding: 6px 0;
 }
 .mcc + .mcc { border-top: 1px solid var(--border); }
-.mcc span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; flex-shrink: 0; }
+.mcc > span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; flex-shrink: 0; }
 .mcc b { font-size: 13.5px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .mc-date { margin-top: 10px; font-size: 11px; color: var(--muted); }
 .mc-date .dt { font-weight: 600; }

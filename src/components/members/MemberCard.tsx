@@ -2,7 +2,7 @@ import type { Member } from '@/lib/db';
 import { fmtMoney, fmtDate } from '@/lib/format';
 import { hrefFor, curSym, type QueryParams } from './shared';
 import { PhoneCell, moneyCls, cntCls, nexaCls, CrossTag, fiatText, FiatStack, FIELD_HINTS, locText } from './bits';
-import { Hint } from '../fields';
+import { Hint, GrpToggle } from '../fields';
 import { MailIcon } from './icons';
 import type { ReactNode } from 'react';
 
@@ -16,7 +16,7 @@ export function MemberCard({ m, p }: { m: Member; p: QueryParams }) {
     <div className="mcc"><span>{l}{hint ? <> <Hint text={FIELD_HINTS[hint]} /></> : null}</span><b className={cls}>{v}</b></div>
   );
   const grp = (title: string, kids: ReactNode) => (
-    <details className="mgrp">
+    <details className="mgrp" open>
       <summary className="mgh">{title}</summary>
       <div className="mgrp-body">{kids}</div>
     </details>
@@ -38,6 +38,7 @@ export function MemberCard({ m, p }: { m: Member; p: QueryParams }) {
         <a className="eml" href={`mailto:${m.email}`}><MailIcon />{m.email}</a>
       )}
       <div className="mc-stats">
+        <div className="grp-row"><GrpToggle /></div>
         {grp('Network', <>
           {cell('Directs', m.direct_count.toLocaleString('en-IN'), cntCls(m.direct_count), 'directs')}
           {cell('Network size', m.network_size.toLocaleString('en-IN'), cntCls(m.network_size), 'network_size')}

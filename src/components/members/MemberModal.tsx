@@ -3,6 +3,7 @@ import { getMember, getAncestors, getDownline, PAGE_SIZE } from '@/lib/views';
 import { fmtDate } from '@/lib/format';
 import { hrefFor, curSym, type QueryParams } from './shared';
 import { StatRow, Count, Fiat, PhoneCell, moneyCls, cntCls, CrossTag, fiatText, hasBought, FiatStack, FIELD_HINTS, locText } from './bits';
+import { GrpToggle } from '../fields';
 import { MailIcon } from './icons';
 import { MemberCard } from './MemberCard';
 import { NexaOrdersHistory, NexaStats } from './NexaExtras';
@@ -78,17 +79,18 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
 
         {tab === 'ov' ? (
           <div className="nxrows mtop">
-            <div className="nxgrp">
-              <div className="mgh">Network</div>
-              <div className="nxpanel">
+            <div className="grp-row"><GrpToggle /></div>
+            <details className="mgrp" open>
+              <summary className="mgh">Network</summary>
+              <div className="mgrp-body">
                 <StatRow label="Directs" value={m.direct_count.toLocaleString('en-IN')} cls={cntCls(m.direct_count)}  hint={FIELD_HINTS['directs']}/>
                 <StatRow label="Network size" value={m.network_size.toLocaleString('en-IN')} cls={cntCls(m.network_size)}  hint={FIELD_HINTS['network_size']}/>
                 <StatRow label="Depth" value={String(m.subtree_depth)} cls={cntCls(m.subtree_depth)}  hint={FIELD_HINTS['depth']}/>
               </div>
-            </div>
-            <div className="nxgrp">
-              <div className="mgh">Investors</div>
-              <div className="nxpanel">
+            </details>
+            <details className="mgrp" open>
+              <summary className="mgh">Investors</summary>
+              <div className="mgrp-body">
                 <StatRow label="Direct" value={isNexa && m.direct_investors > 0
                   ? <>{m.direct_investors.toLocaleString('en-IN')} · <FiatStack dataset={dataset} inr={m.direct_investment_cents} usdt={m.direct_bought_usdt_cents} npr={m.direct_bought_npr_cents} /></>
                   : m.direct_investors.toLocaleString('en-IN')} cls={cntCls(m.direct_investors)}  hint={FIELD_HINTS['dir_investors']}/>
@@ -98,18 +100,18 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
                       npr={(m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0)} /></>
                   : m.indirect_investors.toLocaleString('en-IN')} cls={cntCls(m.indirect_investors)}  hint={FIELD_HINTS['ind_investors']}/>
               </div>
-            </div>
-            <div className="nxgrp">
-              <div className="mgh">Earners</div>
-              <div className="nxpanel">
+            </details>
+            <details className="mgrp" open>
+              <summary className="mgh">Earners</summary>
+              <div className="mgrp-body">
                 <StatRow label="Direct" value={m.direct_earners.toLocaleString('en-IN')} cls={cntCls(m.direct_earners)}  hint={FIELD_HINTS['dir_earners']}/>
                 <StatRow label="Network" value={m.network_earners.toLocaleString('en-IN')} cls={cntCls(m.network_earners)}  hint={FIELD_HINTS['net_earners']}/>
               </div>
-            </div>
+            </details>
             {isNexa ? (
-              <div className="nxgrp">
-                <div className="mgh">Bought</div>
-                <div className="nxpanel">
+              <details className="mgrp" open>
+                <summary className="mgh">Bought</summary>
+                <div className="mgrp-body">
                   <StatRow label="Own bought" value={<FiatStack dataset={dataset} inr={m.investment_cents} usdt={m.bought_usdt_cents} npr={m.bought_npr_cents} />}
                     cls={moneyCls(m.investment_cents + (m.bought_usdt_cents ?? 0) + (m.bought_npr_cents ?? 0))}  hint={FIELD_HINTS['own_bought']}/>
                   <StatRow label="Direct bought" value={<FiatStack dataset={dataset} inr={m.direct_investment_cents} usdt={m.direct_bought_usdt_cents} npr={m.direct_bought_npr_cents} />}
@@ -121,12 +123,12 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
                   <StatRow label="Network bought" value={<FiatStack dataset={dataset} inr={m.network_investment_cents} usdt={m.network_bought_usdt_cents} npr={m.network_bought_npr_cents} />}
                     cls={moneyCls(m.network_investment_cents + (m.network_bought_usdt_cents ?? 0) + (m.network_bought_npr_cents ?? 0))}  hint={FIELD_HINTS['network_bought']}/>
                 </div>
-              </div>
+              </details>
             ) : (
               <>
-                <div className="nxgrp">
-                  <div className="mgh">Money</div>
-                  <div className="nxpanel">
+                <details className="mgrp" open>
+                  <summary className="mgh">Money</summary>
+                  <div className="mgrp-body">
                     <StatRow label="Invested" value={<FiatStack dataset={dataset} inr={m.investment_cents} usdt={m.bought_usdt_cents} npr={m.bought_npr_cents} />}
                       cls={moneyCls(m.investment_cents + (m.bought_usdt_cents ?? 0) + (m.bought_npr_cents ?? 0))}  hint={FIELD_HINTS['invested']}/>
                     <StatRow label="Turnover" value={<FiatStack dataset={dataset} inr={m.turnover_cents} usdt={m.turnover_usdt_cents} npr={m.turnover_npr_cents} />}
@@ -134,10 +136,10 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
                     <StatRow label="Net gain" value={`${m.net_gain_cents >= 0 ? '+' : '−'}${fiatText(dataset, Math.abs(m.net_gain_cents), m.network_bought_usdt_cents, m.network_bought_npr_cents)}`}
                       cls={moneyCls(m.net_gain_cents)}  hint={FIELD_HINTS['net_gain']}/>
                   </div>
-                </div>
-                <div className="nxgrp">
-                  <div className="mgh">Downline {cur}</div>
-                  <div className="nxpanel">
+                </details>
+                <details className="mgrp" open>
+                  <summary className="mgh">Downline {cur}</summary>
+                  <div className="mgrp-body">
                     <StatRow label="Direct inv." value={<FiatStack dataset={dataset} inr={m.direct_investment_cents} usdt={m.direct_bought_usdt_cents} npr={m.direct_bought_npr_cents} />}
                       cls={moneyCls(m.direct_investment_cents + (m.direct_bought_usdt_cents ?? 0) + (m.direct_bought_npr_cents ?? 0))}  hint={FIELD_HINTS['direct_inv']}/>
                     <StatRow label="Indirect inv." value={<FiatStack dataset={dataset} inr={m.indirect_investment_cents}
@@ -149,7 +151,7 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
                     <StatRow label="Directs turnover" value={<FiatStack dataset={dataset} inr={m.directs_turnover_cents} usdt={m.directs_turnover_usdt_cents} npr={m.directs_turnover_npr_cents} />}
                       cls={moneyCls(m.directs_turnover_cents + (m.directs_turnover_usdt_cents ?? 0) + (m.directs_turnover_npr_cents ?? 0))}  hint={FIELD_HINTS['directs_turnover']}/>
                   </div>
-                </div>
+                </details>
               </>
             )}
             {isNexa && <NexaStats m={m} />}
