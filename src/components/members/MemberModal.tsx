@@ -1,7 +1,7 @@
 import type { DatasetId } from '@/lib/db';
 import { getMember, getAncestors, getDownline, PAGE_SIZE } from '@/lib/views';
 import { fmtMoney, fmtDate } from '@/lib/format';
-import { hrefFor, type QueryParams } from './shared';
+import { hrefFor, curSym, type QueryParams } from './shared';
 import { Stat, Count, Money, PhoneCell, moneyCls, cntCls, CrossTag } from './bits';
 import { MailIcon } from './icons';
 import { MemberCard } from './MemberCard';
@@ -14,6 +14,7 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
   const m = await getMember(dataset, p.m!);
   if (!m) return null;
   const isNexa = dataset === 'nexamarket';
+  const cur = curSym(dataset);
   const tab = p.ms === 'directs' || p.ms === 'tree' || (isNexa && p.ms === 'orders') ? p.ms : 'ov';
   const mp = Math.max(1, parseInt(p.mp ?? '1', 10) || 1);
   const ancestors = await getAncestors(dataset, m.ancestor_ids ?? []);
@@ -98,16 +99,16 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
             <div className="mcol">
               <div className="mgrp">
                 <div className="mgh">Money</div>
-                <Stat label="Invested" value={`$${fmtMoney(m.investment_cents)}`} cls={moneyCls(m.investment_cents)} />
-                <Stat label="Turnover" value={`$${fmtMoney(m.turnover_cents)}`} cls={moneyCls(m.turnover_cents)} />
-                <Stat label="Net gain" value={`${m.net_gain_cents >= 0 ? '+' : '−'}$${fmtMoney(Math.abs(m.net_gain_cents))}`} cls={moneyCls(m.net_gain_cents)} />
+                <Stat label="Invested" value={`${cur}${fmtMoney(m.investment_cents)}`} cls={moneyCls(m.investment_cents)} />
+                <Stat label="Turnover" value={`${cur}${fmtMoney(m.turnover_cents)}`} cls={moneyCls(m.turnover_cents)} />
+                <Stat label="Net gain" value={`${m.net_gain_cents >= 0 ? '+' : '−'}${cur}${fmtMoney(Math.abs(m.net_gain_cents))}`} cls={moneyCls(m.net_gain_cents)} />
               </div>
               <div className="mgrp">
-                <div className="mgh">Downline $</div>
-                <Stat label="Direct inv." value={`$${fmtMoney(m.direct_investment_cents)}`} cls={moneyCls(m.direct_investment_cents)} />
-                <Stat label="Indirect inv." value={`$${fmtMoney(m.indirect_investment_cents)}`} cls={moneyCls(m.indirect_investment_cents)} />
-                <Stat label="Network inv." value={`$${fmtMoney(m.network_investment_cents)}`} cls={moneyCls(m.network_investment_cents)} />
-                <Stat label="Directs turnover" value={`$${fmtMoney(m.directs_turnover_cents)}`} cls={moneyCls(m.directs_turnover_cents)} />
+                <div className="mgh">Downline {cur}</div>
+                <Stat label="Direct inv." value={`${cur}${fmtMoney(m.direct_investment_cents)}`} cls={moneyCls(m.direct_investment_cents)} />
+                <Stat label="Indirect inv." value={`${cur}${fmtMoney(m.indirect_investment_cents)}`} cls={moneyCls(m.indirect_investment_cents)} />
+                <Stat label="Network inv." value={`${cur}${fmtMoney(m.network_investment_cents)}`} cls={moneyCls(m.network_investment_cents)} />
+                <Stat label="Directs turnover" value={`${cur}${fmtMoney(m.directs_turnover_cents)}`} cls={moneyCls(m.directs_turnover_cents)} />
               </div>
             </div>
             {isNexa && <NexaStats m={m} />}
@@ -130,7 +131,7 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
                         <th className="num">#</th><th>Member</th><th>Phone</th>
                         <th className="num">Invested</th><th className="num">Turnover</th>
                         <th className="num">Directs</th><th className="num">Network</th>
-                        <th className="num">Net Inv. $</th><th className="num">Depth</th>
+                        <th className="num">Net Inv. {cur}</th><th className="num">Depth</th>
                         {tab === 'tree' && <th className="num">Level</th>}
                       </tr>
                     </thead>
@@ -145,11 +146,11 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
                             </a>
                           </td>
                           <td><PhoneCell m={d} /></td>
-                          <td className="num">{d.investment_cents > 0 ? <span className="badge inv">${fmtMoney(d.investment_cents)}</span> : <span className="badge noinv">0</span>}</td>
-                          <td className="num"><Money cents={d.turnover_cents} /></td>
+                          <td className="num">{d.investment_cents > 0 ? <span className="badge inv">{cur}{fmtMoney(d.investment_cents)}</span> : <span className="badge noinv">0</span>}</td>
+                          <td className="num"><Money cents={d.turnover_cents} prefix={cur} /></td>
                           <td className="num"><Count n={d.direct_count} /></td>
                           <td className="num"><Count n={d.network_size} /></td>
-                          <td className="num"><Money cents={d.network_investment_cents} /></td>
+                          <td className="num"><Money cents={d.network_investment_cents} prefix={cur} /></td>
                           <td className="num"><Count n={d.subtree_depth} /></td>
                           {tab === 'tree' && <td className="num dim">L{d.depth - m.depth}</td>}
                         </tr>

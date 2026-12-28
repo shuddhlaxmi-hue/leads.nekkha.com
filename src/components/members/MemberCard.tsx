@@ -1,6 +1,6 @@
 import type { Member } from '@/lib/db';
 import { fmtMoney, fmtDate } from '@/lib/format';
-import { hrefFor, type QueryParams } from './shared';
+import { hrefFor, curSym, type QueryParams } from './shared';
 import { PhoneCell, moneyCls, cntCls, CrossTag } from './bits';
 import { MailIcon } from './icons';
 
@@ -12,6 +12,7 @@ export function MemberCard({ m, p }: { m: Member; p: QueryParams }) {
     <div className="mcc"><span>{l}</span><b className={cls}>{v}</b></div>
   );
   const isNexa = m.dataset === 'nexamarket';
+  const cur = curSym(m.dataset);
   return (
     <div className="mcard">
       <div className="mc-head">
@@ -55,16 +56,16 @@ export function MemberCard({ m, p }: { m: Member; p: QueryParams }) {
         <div className="mcol">
           <div className="mgrp">
             <div className="mgh">Money</div>
-            {cell('Invested', `$${fmtMoney(m.investment_cents)}`, moneyCls(m.investment_cents))}
-            {cell('Turnover', `$${fmtMoney(m.turnover_cents)}`, moneyCls(m.turnover_cents))}
-            {cell('Net gain', `${m.net_gain_cents >= 0 ? '+' : '−'}$${fmtMoney(Math.abs(m.net_gain_cents))}`, moneyCls(m.net_gain_cents))}
+            {cell('Invested', `${cur}${fmtMoney(m.investment_cents)}`, moneyCls(m.investment_cents))}
+            {cell('Turnover', `${cur}${fmtMoney(m.turnover_cents)}`, moneyCls(m.turnover_cents))}
+            {cell('Net gain', `${m.net_gain_cents >= 0 ? '+' : '−'}${cur}${fmtMoney(Math.abs(m.net_gain_cents))}`, moneyCls(m.net_gain_cents))}
           </div>
           <div className="mgrp">
-            <div className="mgh">Downline $</div>
-            {cell('Direct inv.', `$${fmtMoney(m.direct_investment_cents)}`, moneyCls(m.direct_investment_cents))}
-            {cell('Indirect inv.', `$${fmtMoney(m.indirect_investment_cents)}`, moneyCls(m.indirect_investment_cents))}
-            {cell('Network inv.', `$${fmtMoney(m.network_investment_cents)}`, moneyCls(m.network_investment_cents))}
-            {cell('Directs turnover', `$${fmtMoney(m.directs_turnover_cents)}`, moneyCls(m.directs_turnover_cents))}
+            <div className="mgh">Downline {cur}</div>
+            {cell('Direct inv.', `${cur}${fmtMoney(m.direct_investment_cents)}`, moneyCls(m.direct_investment_cents))}
+            {cell('Indirect inv.', `${cur}${fmtMoney(m.indirect_investment_cents)}`, moneyCls(m.indirect_investment_cents))}
+            {cell('Network inv.', `${cur}${fmtMoney(m.network_investment_cents)}`, moneyCls(m.network_investment_cents))}
+            {cell('Directs turnover', `${cur}${fmtMoney(m.directs_turnover_cents)}`, moneyCls(m.directs_turnover_cents))}
           </div>
           {isNexa && (
             <>

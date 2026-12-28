@@ -59,20 +59,24 @@ export const FILTER_KEYS = [
   'jfrom', 'jto', 'afrom', 'ato',
 ];
 
-export function filterLabel(k: string, v: string): string {
+// Fiat display currency per dataset — nexamine amounts are USD cents,
+// nexamarket amounts are INR paise (both stored in the shared *_cents fields).
+export const curSym = (dataset?: string) => (dataset === 'nexamarket' ? '₹' : '$');
+
+export function filterLabel(k: string, v: string, cur = '$'): string {
   if (k === 'seg') return SEGMENTS.find((s) => s.id === v)?.label ?? v;
   if (k === 'ratio') return `Turnover ${RATIOS.find((r) => r.id === v)?.label ?? v}`;
   if (k === 'sort') return `Sort: ${SORTS[v]?.label ?? v}`;
   if (k === 'dir') return v === 'asc' ? 'Low→High' : 'High→Low';
   if (k === 'top') return 'Top 100';
-  if (k === 'minInv') return `Inv ≥ $${v}`;
-  if (k === 'maxInv') return `Inv ≤ $${v}`;
-  if (k === 'minTurn') return `Turnover ≥ $${v}`;
+  if (k === 'minInv') return `Inv ≥ ${cur}${v}`;
+  if (k === 'maxInv') return `Inv ≤ ${cur}${v}`;
+  if (k === 'minTurn') return `Turnover ≥ ${cur}${v}`;
   if (k === 'minNet') return `Network ≥ ${v}`;
   if (k === 'maxNet') return `Network ≤ ${v}`;
   if (k === 'minDir') return `Directs ≥ ${v}`;
-  if (k === 'minDirInv') return `Dir inv ≥ $${v}`;
-  if (k === 'minIndInv') return `Ind inv ≥ $${v}`;
+  if (k === 'minDirInv') return `Dir inv ≥ ${cur}${v}`;
+  if (k === 'minIndInv') return `Ind inv ≥ ${cur}${v}`;
   if (k === 'act') return v === 'yes' ? 'Activated' : 'Not activated';
   if (k === 'country') return v;
   if (k === 'em') return v === 'yes' ? 'Has email' : 'No email';

@@ -1,7 +1,7 @@
 import type { DatasetId, Member } from '@/lib/db';
 import { getMember, getDownlineTree, type DownlineTree } from '@/lib/views';
 import { fmtMoney, fmtPhone, telHref, waHref } from '@/lib/format';
-import { hrefFor, type QueryParams } from './shared';
+import { hrefFor, curSym, type QueryParams } from './shared';
 import { PhoneCell } from './bits';
 import TreeChart, { type TreeDatum } from './TreeChart';
 
@@ -33,6 +33,7 @@ function toDatum(node: Member, tree: DownlineTree, base: QueryParams, rel: numbe
       rel,
       directs: node.direct_count.toLocaleString('en-IN'),
       net: node.network_size.toLocaleString('en-IN'),
+      cur: curSym(node.dataset),
       inv: fmtMoney(node.investment_cents),
       turn: fmtMoney(node.turnover_cents),
       phone: node.mobile ? fmtPhone(node.country, node.mobile) : '',

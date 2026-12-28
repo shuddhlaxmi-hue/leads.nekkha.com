@@ -1,6 +1,7 @@
 import { RATIOS, SORTS } from '@/lib/views';
+import { getDataset } from '@/lib/db';
 import { Select, DateField, Hint } from '@/components/fields';
-import { hrefFor, VIEWS, viewOn, viewPatch, type QueryParams } from './shared';
+import { hrefFor, VIEWS, viewOn, viewPatch, curSym, type QueryParams } from './shared';
 
 // Collapsible section — highlighted + auto-open with a badge when non-default selections exist.
 function FSec({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
@@ -27,6 +28,7 @@ function F({ label, hint, example, children, span }: { label: string; hint: stri
 
 export function FilterPopup({ p, countries }: { p: QueryParams; countries: { _id: string; c: number }[] }) {
   const keep = { tab: p.tab, q: p.q };
+  const cur = curSym(getDataset(p.tab));
   const n = (keys: string[]) => keys.filter((k) => p[k]).length;
   const sortOptions = [
     { value: '', label: 'Network size (default)' },
@@ -73,13 +75,13 @@ export function FilterPopup({ p, countries }: { p: QueryParams; countries: { _id
 
           <FSec title="Amount & network" count={n(['minInv', 'maxInv', 'minTurn', 'minNet', 'ratio', 'act', 'country'])}>
             <div className="fgrid">
-              <F label="Min investment $" hint="Sirf woh members jinki own investment is amount ya zyada hai." example="100 daalo → sirf $100+ invest karne wale dikhenge.">
+              <F label={`Min investment ${cur}`} hint="Sirf woh members jinki own investment is amount ya zyada hai." example={`100 daalo → sirf ${cur}100+ invest karne wale dikhenge.`}>
                 <input name="minInv" inputMode="decimal" defaultValue={p.minInv} placeholder="e.g. 100" />
               </F>
-              <F label="Max investment $" hint="Own investment ki upper limit — isse zyada invest karne waale hide ho jayenge." example="5000 daalo → $5,000 se zyada waale nahi dikhenge.">
+              <F label={`Max investment ${cur}`} hint="Own investment ki upper limit — isse zyada invest karne waale hide ho jayenge." example={`5000 daalo → ${cur}5,000 se zyada waale nahi dikhenge.`}>
                 <input name="maxInv" inputMode="decimal" defaultValue={p.maxInv} placeholder="e.g. 5000" />
               </F>
-              <F label="Min turnover $" hint="Member ka own turnover (uske poore subtree ka business) isse zyada ho." example="500 → jinke network ka business $500+ hai.">
+              <F label={`Min turnover ${cur}`} hint="Member ka own turnover (uske poore subtree ka business) isse zyada ho." example={`500 → jinke network ka business ${cur}500+ hai.`}>
                 <input name="minTurn" inputMode="decimal" defaultValue={p.minTurn} placeholder="e.g. 500" />
               </F>
               <F label="Min network size" hint="Member ke poore network (subtree) me kam se kam itne log hone chahiye." example="10 → jinke neeche 10 ya zyada log hain.">
@@ -124,10 +126,10 @@ export function FilterPopup({ p, countries }: { p: QueryParams; countries: { _id
               <F label="Max network size" hint="Network size ki upper limit — chhote networks wale members dhoondhne ke liye." example="50 + Min investment 100 → chhota network par khud invest karne wale.">
                 <input name="maxNet" inputMode="numeric" defaultValue={p.maxNet} placeholder="e.g. 50" />
               </F>
-              <F label="Min direct inv. $" hint="Direct children ki total investment is amount ya zyada ho — direct helper leaders ke liye." example="200 → jinki direct downline ne $200+ invest kiya.">
+              <F label={`Min direct inv. ${cur}`} hint="Direct children ki total investment is amount ya zyada ho — direct helper leaders ke liye." example={`200 → jinki direct downline ne ${cur}200+ invest kiya.`}>
                 <input name="minDirInv" inputMode="decimal" defaultValue={p.minDirInv} placeholder="e.g. 200" />
               </F>
-              <F label="Min indirect inv. $" hint="Directs ko chhod ke baaki downline ki total investment — deep network builders ke liye." example="1000 → jinki andar ki downline ne $1,000+ lagaya.">
+              <F label={`Min indirect inv. ${cur}`} hint="Directs ko chhod ke baaki downline ki total investment — deep network builders ke liye." example={`1000 → jinki andar ki downline ne ${cur}1,000+ lagaya.`}>
                 <input name="minIndInv" inputMode="decimal" defaultValue={p.minIndInv} placeholder="e.g. 1000" />
               </F>
               <F label="Direct upline ID" hint="Sirf is member ID ke direct children dikhenge." example="BHQ2PD → B. K. Jha ke 23 direct referrals ki list.">

@@ -3,7 +3,7 @@ import { runQuery, datasetStats, SORTS, PAGE_SIZE, type QueryParams } from '@/li
 import { fmtMoney } from '@/lib/format';
 import { Suspense } from 'react';
 import { NavInterceptor, TabsScroller } from '@/components/nav-client';
-import { hrefFor, VIEWS, viewOn, viewPatch, FILTER_KEYS, filterLabel } from '@/components/members/shared';
+import { hrefFor, VIEWS, viewOn, viewPatch, FILTER_KEYS, filterLabel, curSym } from '@/components/members/shared';
 import { SearchIcon, FilterIcon } from '@/components/members/icons';
 import { MainTable } from '@/components/members/MemberTable';
 import { MemberCard } from '@/components/members/MemberCard';
@@ -59,8 +59,8 @@ async function Results({ p, dataset }: { p: QueryParams; dataset: DatasetId }) {
             <span className="acc">{stats.members.toLocaleString('en-IN')}</span> members{' · '}
             <span className="pos">{stats.investors.toLocaleString('en-IN')}</span> investors{' · '}
             <span className="dt">{res.countries.length}</span> countries{' · '}
-            <span className="pos">${fmtMoney(stats.total_inv)}</span> invested{' · '}
-            <span className="acc">${fmtMoney(stats.total_turn)}</span> turnover
+            <span className="pos">{curSym(dataset)}{fmtMoney(stats.total_inv)}</span> invested{' · '}
+            <span className="acc">{curSym(dataset)}{fmtMoney(stats.total_turn)}</span> turnover
           </span>
         ))}
       </div></div>
@@ -129,7 +129,7 @@ export default async function Page({ searchParams }: { searchParams: SP }) {
           )}
           {activeFilters.map((k) => (
             <a key={k} className="achip" href={hrefFor(p, { [k]: undefined, page: '1' })}>
-              {filterLabel(k, p[k]!)} ✕
+              {filterLabel(k, p[k]!, curSym(dataset))} ✕
             </a>
           ))}
         </div>
