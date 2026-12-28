@@ -85,8 +85,14 @@ export function MemberCard({ m, p }: { m: Member; p: QueryParams }) {
           </>
         )}
         {grp('Investors', <>
-          {cell('Direct', m.direct_investors.toLocaleString('en-IN'), cntCls(m.direct_investors), 'dir_investors')}
-          {cell('Indirect', m.indirect_investors.toLocaleString('en-IN'), cntCls(m.indirect_investors), 'ind_investors')}
+          {cell('Direct', isNexa && m.direct_investors > 0
+            ? <>{m.direct_investors.toLocaleString('en-IN')} · <span className="pos"><FiatStack dataset={m.dataset} inr={m.direct_investment_cents} usdt={m.direct_bought_usdt_cents} npr={m.direct_bought_npr_cents} /></span></>
+            : m.direct_investors.toLocaleString('en-IN'), cntCls(m.direct_investors), 'dir_investors')}
+          {cell('Indirect', isNexa && m.indirect_investors > 0
+            ? <>{m.indirect_investors.toLocaleString('en-IN')} · <span className="pos"><FiatStack dataset={m.dataset} inr={m.indirect_investment_cents}
+                usdt={(m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0)}
+                npr={(m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0)} /></span></>
+            : m.indirect_investors.toLocaleString('en-IN'), cntCls(m.indirect_investors), 'ind_investors')}
         </>)}
         {grp('Earners', <>
           {cell('Direct', m.direct_earners.toLocaleString('en-IN'), cntCls(m.direct_earners), 'dir_earners')}

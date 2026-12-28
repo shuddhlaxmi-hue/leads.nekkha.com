@@ -89,8 +89,14 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
             <div className="nxgrp">
               <div className="mgh">Investors</div>
               <div className="nxpanel">
-                <StatRow label="Direct" value={m.direct_investors.toLocaleString('en-IN')} cls={cntCls(m.direct_investors)}  hint={FIELD_HINTS['dir_investors']}/>
-                <StatRow label="Indirect" value={m.indirect_investors.toLocaleString('en-IN')} cls={cntCls(m.indirect_investors)}  hint={FIELD_HINTS['ind_investors']}/>
+                <StatRow label="Direct" value={isNexa && m.direct_investors > 0
+                  ? <>{m.direct_investors.toLocaleString('en-IN')} · <FiatStack dataset={dataset} inr={m.direct_investment_cents} usdt={m.direct_bought_usdt_cents} npr={m.direct_bought_npr_cents} /></>
+                  : m.direct_investors.toLocaleString('en-IN')} cls={cntCls(m.direct_investors)}  hint={FIELD_HINTS['dir_investors']}/>
+                <StatRow label="Indirect" value={isNexa && m.indirect_investors > 0
+                  ? <>{m.indirect_investors.toLocaleString('en-IN')} · <FiatStack dataset={dataset} inr={m.indirect_investment_cents}
+                      usdt={(m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0)}
+                      npr={(m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0)} /></>
+                  : m.indirect_investors.toLocaleString('en-IN')} cls={cntCls(m.indirect_investors)}  hint={FIELD_HINTS['ind_investors']}/>
               </div>
             </div>
             <div className="nxgrp">
