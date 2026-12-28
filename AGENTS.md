@@ -116,6 +116,8 @@ src/
       Pager.tsx         # Floating pill pagination
       FilterPopup.tsx   # FSec accordion + F field wrapper + full-page filter form
       MemberModal.tsx   # 3-tab member popup (Overview / Direct Referral / Full Network)
+      TreeView.tsx        # TreePopup — full-screen ?t=<id> overlay, builds react-d3-tree datum
+      TreeChart.tsx       # CLIENT: react-d3-tree chart (dynamic ssr:false), foreignObject node cards
       ResultsSkeleton.tsx  # Shimmer fallback inside the Suspense boundary
 scripts/import-xlsx.mjs # Importer — computes ancestor_ids + all subtree aggregates
 ```
@@ -130,7 +132,7 @@ Static xlsx → importer builds a tree and **precomputes every subtree aggregate
 
 ### URL params (entire app state — every URL is shareable)
 
-`tab` dataset · `q` search · `seg` segment · `sort`+`dir`+`top` · `minInv/maxInv/minTurn/minNet/maxNet/minDir/minDirInv/minIndInv` ranges · `ratio` · `act` · `country` · `em`/`email` · `parent` (direct children of ID) · `upline` (any-level subtree of ID) · `jfrom/jto/afrom/ato` date ranges · `page` · `f=1` filter popup open · `m`/`ms`/`mp` modal member/tab/page.
+`tab` dataset · `q` search · `seg` segment · `sort`+`dir`+`top` · `minInv/maxInv/minTurn/minNet/maxNet/minDir/minDirInv/minIndInv` ranges · `ratio` · `act` · `country` · `em`/`email` · `parent` (direct children of ID) · `upline` (any-level subtree of ID) · `jfrom/jto/afrom/ato` date ranges · `page` · `f=1` filter popup open · `m`/`ms`/`mp` modal member/tab/page · `t` standalone full-screen tree popup (layers above the modal — `t` + `m` can coexist).
 
 ---
 
