@@ -48,6 +48,15 @@ export function Stat({ label, value, cls }: { label: string; value: string; cls?
   );
 }
 
+export function StatRow({ label, value, cls }: { label: string; value: string; cls?: string }) {
+  return (
+    <div className="srow">
+      <span className="l">{label}</span>
+      <span className={`v ${cls ?? ''}`}>{value}</span>
+    </div>
+  );
+}
+
 export function PhoneCell({ m }: { m: Member }) {
   return (
     <div className="phone">

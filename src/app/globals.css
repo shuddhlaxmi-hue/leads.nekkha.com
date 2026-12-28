@@ -370,7 +370,7 @@ details.adv .fgrid { margin-top: 8px; }
   padding: 6vh 12px 12px;
   overflow-y: auto;
 }
-.overlay.dark { padding: 0; background: rgba(4, 6, 10, 0.9); align-items: stretch; }
+.overlay.dark { padding: 0; background: var(--bg); align-items: stretch; }
 
 .x {
   width: 34px; height: 34px; flex: none;
@@ -556,6 +556,21 @@ details.adv .fgrid { margin-top: 8px; }
 .mstat .v { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .mstat .l { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-top: 3px; }
 
+/* row-wise stat rows (nexamarket extras) — label left, value right */
+.nxrows { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 4px; }
+.nxgrp .mgh { margin: 0 2px 6px; }
+.nxpanel {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+}
+.srow {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  padding: 9px 12px;
+}
+.srow + .srow { border-top: 1px solid var(--border); }
+.srow .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+.srow .v { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+
 .mtabs {
   display: flex; margin: 12px 0 8px;
   overflow-x: auto; scrollbar-width: none;
@@ -575,6 +590,7 @@ details.adv .fgrid { margin-top: 8px; }
   .page { padding: 20px 20px 60px; }
   .topbar h1 { font-size: 22px; }
   .mstats { gap: 14px; }
+  .nxrows { grid-template-columns: 1fr 1fr; align-items: start; }
   .mmodal { padding: 20px 20px 60px; }
   .overlay { padding-top: 8vh; }
 }
