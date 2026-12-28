@@ -1,7 +1,7 @@
 import type { Member } from '@/lib/db';
 import { fmtMoney, fmtDate } from '@/lib/format';
 import { hrefFor, curSym, type QueryParams } from './shared';
-import { PhoneCell, moneyCls, cntCls, nexaCls, CrossTag, fiatText } from './bits';
+import { PhoneCell, moneyCls, cntCls, nexaCls, CrossTag, fiatText, FiatStack } from './bits';
 import { MailIcon } from './icons';
 import type { ReactNode } from 'react';
 
@@ -11,7 +11,7 @@ const fmtNexa = (n?: number) => (n ?? 0).toLocaleString('en-IN');
 // no client JS needed). Nexamarket cards use bought/income labels, never
 // nexamine's turnover/net-gain semantics.
 export function MemberCard({ m, p }: { m: Member; p: QueryParams }) {
-  const cell = (l: string, v: string, cls: string) => (
+  const cell = (l: string, v: ReactNode, cls: string) => (
     <div className="mcc"><span>{l}</span><b className={cls}>{v}</b></div>
   );
   const grp = (title: string, kids: ReactNode) => (
@@ -44,41 +44,41 @@ export function MemberCard({ m, p }: { m: Member; p: QueryParams }) {
         </>)}
         {isNexa ? (
           grp('Bought', <>
-            {cell('Own bought', fiatText(m.dataset, m.investment_cents, m.bought_usdt_cents, m.bought_npr_cents),
+            {cell('Own bought', <FiatStack dataset={m.dataset} inr={m.investment_cents} usdt={m.bought_usdt_cents} npr={m.bought_npr_cents} />,
               moneyCls(money(m.investment_cents, m.bought_usdt_cents, m.bought_npr_cents)))}
-            {cell('Direct bought', fiatText(m.dataset, m.direct_investment_cents, m.direct_bought_usdt_cents, m.direct_bought_npr_cents),
+            {cell('Direct bought', <FiatStack dataset={m.dataset} inr={m.direct_investment_cents} usdt={m.direct_bought_usdt_cents} npr={m.direct_bought_npr_cents} />,
               moneyCls(money(m.direct_investment_cents, m.direct_bought_usdt_cents, m.direct_bought_npr_cents)))}
-            {cell('Indirect bought', fiatText(m.dataset, m.indirect_investment_cents,
-                (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0),
-                (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0)),
+            {cell('Indirect bought', <FiatStack dataset={m.dataset} inr={m.indirect_investment_cents}
+                usdt={(m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0)}
+                npr={(m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0)} />,
               moneyCls(money(m.indirect_investment_cents,
                 (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0),
                 (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0))))}
-            {cell('Network bought', fiatText(m.dataset, m.network_investment_cents, m.network_bought_usdt_cents, m.network_bought_npr_cents),
+            {cell('Network bought', <FiatStack dataset={m.dataset} inr={m.network_investment_cents} usdt={m.network_bought_usdt_cents} npr={m.network_bought_npr_cents} />,
               moneyCls(money(m.network_investment_cents, m.network_bought_usdt_cents, m.network_bought_npr_cents)))}
           </>)
         ) : (
           <>
             {grp('Money', <>
-              {cell('Invested', fiatText(m.dataset, m.investment_cents, m.bought_usdt_cents, m.bought_npr_cents),
+              {cell('Invested', <FiatStack dataset={m.dataset} inr={m.investment_cents} usdt={m.bought_usdt_cents} npr={m.bought_npr_cents} />,
                 moneyCls(money(m.investment_cents, m.bought_usdt_cents, m.bought_npr_cents)))}
-              {cell('Turnover', fiatText(m.dataset, m.turnover_cents, m.turnover_usdt_cents, m.turnover_npr_cents),
+              {cell('Turnover', <FiatStack dataset={m.dataset} inr={m.turnover_cents} usdt={m.turnover_usdt_cents} npr={m.turnover_npr_cents} />,
                 moneyCls(money(m.turnover_cents, m.turnover_usdt_cents, m.turnover_npr_cents)))}
               {cell('Net gain', `${m.net_gain_cents >= 0 ? '+' : '−'}${fiatText(m.dataset, Math.abs(m.net_gain_cents), m.network_bought_usdt_cents, m.network_bought_npr_cents)}`,
                 moneyCls(m.net_gain_cents))}
             </>)}
             {grp(`Downline ${cur}`, <>
-              {cell('Direct inv.', fiatText(m.dataset, m.direct_investment_cents, m.direct_bought_usdt_cents, m.direct_bought_npr_cents),
+              {cell('Direct inv.', <FiatStack dataset={m.dataset} inr={m.direct_investment_cents} usdt={m.direct_bought_usdt_cents} npr={m.direct_bought_npr_cents} />,
                 moneyCls(money(m.direct_investment_cents, m.direct_bought_usdt_cents, m.direct_bought_npr_cents)))}
-              {cell('Indirect inv.', fiatText(m.dataset, m.indirect_investment_cents,
-                  (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0),
-                  (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0)),
+              {cell('Indirect inv.', <FiatStack dataset={m.dataset} inr={m.indirect_investment_cents}
+                  usdt={(m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0)}
+                  npr={(m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0)} />,
                 moneyCls(money(m.indirect_investment_cents,
                   (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0),
                   (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0))))}
-              {cell('Network inv.', fiatText(m.dataset, m.network_investment_cents, m.network_bought_usdt_cents, m.network_bought_npr_cents),
+              {cell('Network inv.', <FiatStack dataset={m.dataset} inr={m.network_investment_cents} usdt={m.network_bought_usdt_cents} npr={m.network_bought_npr_cents} />,
                 moneyCls(money(m.network_investment_cents, m.network_bought_usdt_cents, m.network_bought_npr_cents)))}
-              {cell('Directs turnover', fiatText(m.dataset, m.directs_turnover_cents, m.directs_turnover_usdt_cents, m.directs_turnover_npr_cents),
+              {cell('Directs turnover', <FiatStack dataset={m.dataset} inr={m.directs_turnover_cents} usdt={m.directs_turnover_usdt_cents} npr={m.directs_turnover_npr_cents} />,
                 moneyCls(money(m.directs_turnover_cents, m.directs_turnover_usdt_cents, m.directs_turnover_npr_cents)))}
             </>)}
           </>

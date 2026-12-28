@@ -2,7 +2,7 @@ import type { DatasetId } from '@/lib/db';
 import { getMember, getAncestors, getDownline, PAGE_SIZE } from '@/lib/views';
 import { fmtDate } from '@/lib/format';
 import { hrefFor, curSym, type QueryParams } from './shared';
-import { StatRow, Count, Fiat, PhoneCell, moneyCls, cntCls, CrossTag, fiatText, hasBought } from './bits';
+import { StatRow, Count, Fiat, PhoneCell, moneyCls, cntCls, CrossTag, fiatText, hasBought, FiatStack } from './bits';
 import { MailIcon } from './icons';
 import { MemberCard } from './MemberCard';
 import { NexaOrdersHistory, NexaStats } from './NexaExtras';
@@ -104,15 +104,15 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
               <div className="nxgrp">
                 <div className="mgh">Bought</div>
                 <div className="nxpanel">
-                  <StatRow label="Own bought" value={fiatText(dataset, m.investment_cents, m.bought_usdt_cents, m.bought_npr_cents)}
+                  <StatRow label="Own bought" value={<FiatStack dataset={dataset} inr={m.investment_cents} usdt={m.bought_usdt_cents} npr={m.bought_npr_cents} />}
                     cls={moneyCls(m.investment_cents + (m.bought_usdt_cents ?? 0) + (m.bought_npr_cents ?? 0))} />
-                  <StatRow label="Direct bought" value={fiatText(dataset, m.direct_investment_cents, m.direct_bought_usdt_cents, m.direct_bought_npr_cents)}
+                  <StatRow label="Direct bought" value={<FiatStack dataset={dataset} inr={m.direct_investment_cents} usdt={m.direct_bought_usdt_cents} npr={m.direct_bought_npr_cents} />}
                     cls={moneyCls(m.direct_investment_cents + (m.direct_bought_usdt_cents ?? 0) + (m.direct_bought_npr_cents ?? 0))} />
-                  <StatRow label="Indirect bought" value={fiatText(dataset, m.indirect_investment_cents,
-                      (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0),
-                      (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0))}
+                  <StatRow label="Indirect bought" value={<FiatStack dataset={dataset} inr={m.indirect_investment_cents}
+                      usdt={(m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0)}
+                      npr={(m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0)} />}
                     cls={moneyCls(m.indirect_investment_cents + (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0) + (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0))} />
-                  <StatRow label="Network bought" value={fiatText(dataset, m.network_investment_cents, m.network_bought_usdt_cents, m.network_bought_npr_cents)}
+                  <StatRow label="Network bought" value={<FiatStack dataset={dataset} inr={m.network_investment_cents} usdt={m.network_bought_usdt_cents} npr={m.network_bought_npr_cents} />}
                     cls={moneyCls(m.network_investment_cents + (m.network_bought_usdt_cents ?? 0) + (m.network_bought_npr_cents ?? 0))} />
                 </div>
               </div>
@@ -121,9 +121,9 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
                 <div className="nxgrp">
                   <div className="mgh">Money</div>
                   <div className="nxpanel">
-                    <StatRow label="Invested" value={fiatText(dataset, m.investment_cents, m.bought_usdt_cents, m.bought_npr_cents)}
+                    <StatRow label="Invested" value={<FiatStack dataset={dataset} inr={m.investment_cents} usdt={m.bought_usdt_cents} npr={m.bought_npr_cents} />}
                       cls={moneyCls(m.investment_cents + (m.bought_usdt_cents ?? 0) + (m.bought_npr_cents ?? 0))} />
-                    <StatRow label="Turnover" value={fiatText(dataset, m.turnover_cents, m.turnover_usdt_cents, m.turnover_npr_cents)}
+                    <StatRow label="Turnover" value={<FiatStack dataset={dataset} inr={m.turnover_cents} usdt={m.turnover_usdt_cents} npr={m.turnover_npr_cents} />}
                       cls={moneyCls(m.turnover_cents + (m.turnover_usdt_cents ?? 0) + (m.turnover_npr_cents ?? 0))} />
                     <StatRow label="Net gain" value={`${m.net_gain_cents >= 0 ? '+' : '−'}${fiatText(dataset, Math.abs(m.net_gain_cents), m.network_bought_usdt_cents, m.network_bought_npr_cents)}`}
                       cls={moneyCls(m.net_gain_cents)} />
@@ -132,15 +132,15 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
                 <div className="nxgrp">
                   <div className="mgh">Downline {cur}</div>
                   <div className="nxpanel">
-                    <StatRow label="Direct inv." value={fiatText(dataset, m.direct_investment_cents, m.direct_bought_usdt_cents, m.direct_bought_npr_cents)}
+                    <StatRow label="Direct inv." value={<FiatStack dataset={dataset} inr={m.direct_investment_cents} usdt={m.direct_bought_usdt_cents} npr={m.direct_bought_npr_cents} />}
                       cls={moneyCls(m.direct_investment_cents + (m.direct_bought_usdt_cents ?? 0) + (m.direct_bought_npr_cents ?? 0))} />
-                    <StatRow label="Indirect inv." value={fiatText(dataset, m.indirect_investment_cents,
-                        (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0),
-                        (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0))}
+                    <StatRow label="Indirect inv." value={<FiatStack dataset={dataset} inr={m.indirect_investment_cents}
+                        usdt={(m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0)}
+                        npr={(m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0)} />}
                       cls={moneyCls(m.indirect_investment_cents + (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0) + (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0))} />
-                    <StatRow label="Network inv." value={fiatText(dataset, m.network_investment_cents, m.network_bought_usdt_cents, m.network_bought_npr_cents)}
+                    <StatRow label="Network inv." value={<FiatStack dataset={dataset} inr={m.network_investment_cents} usdt={m.network_bought_usdt_cents} npr={m.network_bought_npr_cents} />}
                       cls={moneyCls(m.network_investment_cents + (m.network_bought_usdt_cents ?? 0) + (m.network_bought_npr_cents ?? 0))} />
-                    <StatRow label="Directs turnover" value={fiatText(dataset, m.directs_turnover_cents, m.directs_turnover_usdt_cents, m.directs_turnover_npr_cents)}
+                    <StatRow label="Directs turnover" value={<FiatStack dataset={dataset} inr={m.directs_turnover_cents} usdt={m.directs_turnover_usdt_cents} npr={m.directs_turnover_npr_cents} />}
                       cls={moneyCls(m.directs_turnover_cents + (m.directs_turnover_usdt_cents ?? 0) + (m.directs_turnover_npr_cents ?? 0))} />
                   </div>
                 </div>
@@ -181,7 +181,7 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
                             </a>
                           </td>
                           <td><PhoneCell m={d} /></td>
-                          <td className="num">{hasBought(d) ? <span className="badge inv">{fiatText(d.dataset, d.investment_cents, d.bought_usdt_cents, d.bought_npr_cents)}</span> : <span className="badge noinv">0</span>}</td>
+                          <td className="num">{hasBought(d) ? <span className="badge inv"><FiatStack dataset={d.dataset} inr={d.investment_cents} usdt={d.bought_usdt_cents} npr={d.bought_npr_cents} /></span> : <span className="badge noinv">0</span>}</td>
                           <td className="num"><Fiat m={d} inr={d.turnover_cents} usdt={d.turnover_usdt_cents} npr={d.turnover_npr_cents} /></td>
                           <td className="num"><Count n={d.direct_count} /></td>
                           <td className="num"><Count n={d.network_size} /></td>

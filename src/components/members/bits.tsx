@@ -2,6 +2,7 @@ import type { Member } from '@/lib/db';
 import { fmtMoney, fmtPhone, telHref, waHref } from '@/lib/format';
 import { hrefFor, type QueryParams } from './shared';
 import { PhoneIcon, WaIcon, MailIcon } from './icons';
+import type { ReactNode } from 'react';
 
 // ---------- color helpers (convention: money→green, counts→yellow, 0→gray, neg→red) ----------
 export const moneyCls = (n: number) => (n > 0 ? 'pos' : n < 0 ? 'neg' : 'dim');
@@ -21,18 +22,34 @@ export function Money({ cents, prefix = '$' }: { cents: number; prefix?: string 
 // NexaMarket bought amounts span INR + USDT + NPR — the shared *_cents fields
 // carry INR only, so composed display joins the non-zero currency parts:
 // "₹1,100 + 120 USDT (+ NPR 500)". Nexamine docs keep the plain $ amount.
-export function fiatText(dataset: string, inrCents: number, usdtCents = 0, nprCents = 0): string {
-  if (dataset !== 'nexamarket') return inrCents > 0 ? `$${fmtMoney(inrCents)}` : '0';
+export function fiatParts(dataset: string, inrCents: number, usdtCents = 0, nprCents = 0): string[] {
+  if (dataset !== 'nexamarket') return inrCents > 0 ? [`$${fmtMoney(inrCents)}`] : [];
   const parts: string[] = [];
   if (inrCents > 0) parts.push(`₹${fmtMoney(inrCents)}`);
   if (usdtCents > 0) parts.push(`${fmtMoney(usdtCents)} USDT`);
   if (nprCents > 0) parts.push(`NPR ${fmtMoney(nprCents)}`);
-  return parts.join(' + ') || '0';
+  return parts;
+}
+
+export function fiatText(dataset: string, inrCents: number, usdtCents = 0, nprCents = 0): string {
+  const parts = fiatParts(dataset, inrCents, usdtCents, nprCents);
+  return parts.length ? parts.join(' + ') : '0';
+}
+
+// Stacked multi-currency value — one currency per line (₹ over USDT over NPR)
+// so long combined amounts never clip or wrap inside cells.
+export function FiatStack({ dataset, inr, usdt = 0, npr = 0, zero = '0' }: {
+  dataset: string; inr: number; usdt?: number; npr?: number; zero?: string;
+}) {
+  const parts = fiatParts(dataset, inr, usdt, npr);
+  if (!parts.length) return <>{zero}</>;
+  return <span className="fstack">{parts.map((t) => <span key={t} className="fl">{t}</span>)}</span>;
 }
 
 export function Fiat({ m, inr, usdt = 0, npr = 0 }: { m: Member; inr: number; usdt?: number; npr?: number }) {
-  const t = fiatText(m.dataset, inr, usdt, npr);
-  return t === '0' ? <span className="dim">—</span> : <span className="pos">{t}</span>;
+  const parts = fiatParts(m.dataset, inr, usdt, npr);
+  if (!parts.length) return <span className="dim">—</span>;
+  return <span className="pos"><FiatStack dataset={m.dataset} inr={inr} usdt={usdt} npr={npr} /></span>;
 }
 
 // true if the member bought in ANY currency (a USDT-only buyer has
@@ -49,7 +66,7 @@ export function Stat({ label, value, cls }: { label: string; value: string; cls?
   );
 }
 
-export function StatRow({ label, value, cls }: { label: string; value: string; cls?: string }) {
+export function StatRow({ label, value, cls }: { label: string; value: ReactNode; cls?: string }) {
   return (
     <div className="srow">
       <span className="l">{label}</span>
