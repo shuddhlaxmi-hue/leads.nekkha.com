@@ -32,6 +32,12 @@ export default function PwaRegister() {
         });
     };
 
+    // `load` may have already fired by the time this effect runs (fast
+    // cached page) — register immediately in that case, else wait for it.
+    if (document.readyState === 'complete') {
+      handleLoad();
+      return;
+    }
     window.addEventListener('load', handleLoad);
     return () => window.removeEventListener('load', handleLoad);
   }, []);
