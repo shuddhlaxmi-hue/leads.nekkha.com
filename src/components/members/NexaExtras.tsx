@@ -5,11 +5,11 @@ import { StatRow, moneyCls, cntCls, nexaCls } from './bits';
 const nexa = (n?: number) => (n ?? 0).toLocaleString('en-IN');
 const inr = (c?: number) => `₹${fmtMoney(c ?? 0)}`;
 
-// Extra stat groups for the nexamarket dataset — shown inside the member
-// popup's Overview tab as full-width label/value rows (.nxrows grid).
+// Extra stat groups for the nexamarket dataset — rendered as fragments so the
+// caller's .nxrows grid lays them out alongside the base groups.
 export function NexaStats({ m }: { m: Member }) {
   return (
-    <div className="nxrows">
+    <>
       <div className="nxgrp">
         <div className="mgh">Orders</div>
         <div className="nxpanel">
@@ -65,7 +65,7 @@ export function NexaStats({ m }: { m: Member }) {
           <StatRow label="Rejected" value={inr(m.wd_rejected_cents)} cls={moneyCls(m.wd_rejected_cents ?? 0)} />
         </div>
       </div>
-    </div>
+    </>
   );
 }
 

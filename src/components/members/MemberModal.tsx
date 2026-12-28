@@ -2,7 +2,7 @@ import type { DatasetId } from '@/lib/db';
 import { getMember, getAncestors, getDownline, PAGE_SIZE } from '@/lib/views';
 import { fmtDate } from '@/lib/format';
 import { hrefFor, curSym, type QueryParams } from './shared';
-import { Stat, Count, Fiat, PhoneCell, moneyCls, cntCls, CrossTag, fiatText, hasBought } from './bits';
+import { StatRow, Count, Fiat, PhoneCell, moneyCls, cntCls, CrossTag, fiatText, hasBought } from './bits';
 import { MailIcon } from './icons';
 import { MemberCard } from './MemberCard';
 import { NexaOrdersHistory, NexaStats } from './NexaExtras';
@@ -77,67 +77,75 @@ export async function MemberModal({ p, dataset }: { p: QueryParams; dataset: Dat
         )}
 
         {tab === 'ov' ? (
-          <div className="mstats">
-            <div className="mcol">
-              <div className="mgrp">
-                <div className="mgh">Network</div>
-                <Stat label="Directs" value={m.direct_count.toLocaleString('en-IN')} cls={cntCls(m.direct_count)} />
-                <Stat label="Network size" value={m.network_size.toLocaleString('en-IN')} cls={cntCls(m.network_size)} />
-                <Stat label="Depth" value={String(m.subtree_depth)} cls={cntCls(m.subtree_depth)} />
-              </div>
-              <div className="mgrp">
-                <div className="mgh">Investors</div>
-                <Stat label="Direct" value={m.direct_investors.toLocaleString('en-IN')} cls={cntCls(m.direct_investors)} />
-                <Stat label="Indirect" value={m.indirect_investors.toLocaleString('en-IN')} cls={cntCls(m.indirect_investors)} />
-              </div>
-              <div className="mgrp">
-                <div className="mgh">Earners</div>
-                <Stat label="Direct" value={m.direct_earners.toLocaleString('en-IN')} cls={cntCls(m.direct_earners)} />
-                <Stat label="Network" value={m.network_earners.toLocaleString('en-IN')} cls={cntCls(m.network_earners)} />
+          <div className="nxrows mtop">
+            <div className="nxgrp">
+              <div className="mgh">Network</div>
+              <div className="nxpanel">
+                <StatRow label="Directs" value={m.direct_count.toLocaleString('en-IN')} cls={cntCls(m.direct_count)} />
+                <StatRow label="Network size" value={m.network_size.toLocaleString('en-IN')} cls={cntCls(m.network_size)} />
+                <StatRow label="Depth" value={String(m.subtree_depth)} cls={cntCls(m.subtree_depth)} />
               </div>
             </div>
-            <div className="mcol">
-              {isNexa ? (
-                <div className="mgrp">
-                  <div className="mgh">Bought</div>
-                  <Stat label="Own bought" value={fiatText(dataset, m.investment_cents, m.bought_usdt_cents, m.bought_npr_cents)}
+            <div className="nxgrp">
+              <div className="mgh">Investors</div>
+              <div className="nxpanel">
+                <StatRow label="Direct" value={m.direct_investors.toLocaleString('en-IN')} cls={cntCls(m.direct_investors)} />
+                <StatRow label="Indirect" value={m.indirect_investors.toLocaleString('en-IN')} cls={cntCls(m.indirect_investors)} />
+              </div>
+            </div>
+            <div className="nxgrp">
+              <div className="mgh">Earners</div>
+              <div className="nxpanel">
+                <StatRow label="Direct" value={m.direct_earners.toLocaleString('en-IN')} cls={cntCls(m.direct_earners)} />
+                <StatRow label="Network" value={m.network_earners.toLocaleString('en-IN')} cls={cntCls(m.network_earners)} />
+              </div>
+            </div>
+            {isNexa ? (
+              <div className="nxgrp">
+                <div className="mgh">Bought</div>
+                <div className="nxpanel">
+                  <StatRow label="Own bought" value={fiatText(dataset, m.investment_cents, m.bought_usdt_cents, m.bought_npr_cents)}
                     cls={moneyCls(m.investment_cents + (m.bought_usdt_cents ?? 0) + (m.bought_npr_cents ?? 0))} />
-                  <Stat label="Direct bought" value={fiatText(dataset, m.direct_investment_cents, m.direct_bought_usdt_cents, m.direct_bought_npr_cents)}
+                  <StatRow label="Direct bought" value={fiatText(dataset, m.direct_investment_cents, m.direct_bought_usdt_cents, m.direct_bought_npr_cents)}
                     cls={moneyCls(m.direct_investment_cents + (m.direct_bought_usdt_cents ?? 0) + (m.direct_bought_npr_cents ?? 0))} />
-                  <Stat label="Indirect bought" value={fiatText(dataset, m.indirect_investment_cents,
+                  <StatRow label="Indirect bought" value={fiatText(dataset, m.indirect_investment_cents,
                       (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0),
                       (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0))}
                     cls={moneyCls(m.indirect_investment_cents + (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0) + (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0))} />
-                  <Stat label="Network bought" value={fiatText(dataset, m.network_investment_cents, m.network_bought_usdt_cents, m.network_bought_npr_cents)}
+                  <StatRow label="Network bought" value={fiatText(dataset, m.network_investment_cents, m.network_bought_usdt_cents, m.network_bought_npr_cents)}
                     cls={moneyCls(m.network_investment_cents + (m.network_bought_usdt_cents ?? 0) + (m.network_bought_npr_cents ?? 0))} />
                 </div>
-              ) : (
-                <>
-                  <div className="mgrp">
-                    <div className="mgh">Money</div>
-                    <Stat label="Invested" value={fiatText(dataset, m.investment_cents, m.bought_usdt_cents, m.bought_npr_cents)}
+              </div>
+            ) : (
+              <>
+                <div className="nxgrp">
+                  <div className="mgh">Money</div>
+                  <div className="nxpanel">
+                    <StatRow label="Invested" value={fiatText(dataset, m.investment_cents, m.bought_usdt_cents, m.bought_npr_cents)}
                       cls={moneyCls(m.investment_cents + (m.bought_usdt_cents ?? 0) + (m.bought_npr_cents ?? 0))} />
-                    <Stat label="Turnover" value={fiatText(dataset, m.turnover_cents, m.turnover_usdt_cents, m.turnover_npr_cents)}
+                    <StatRow label="Turnover" value={fiatText(dataset, m.turnover_cents, m.turnover_usdt_cents, m.turnover_npr_cents)}
                       cls={moneyCls(m.turnover_cents + (m.turnover_usdt_cents ?? 0) + (m.turnover_npr_cents ?? 0))} />
-                    <Stat label="Net gain" value={`${m.net_gain_cents >= 0 ? '+' : '−'}${fiatText(dataset, Math.abs(m.net_gain_cents), m.network_bought_usdt_cents, m.network_bought_npr_cents)}`}
+                    <StatRow label="Net gain" value={`${m.net_gain_cents >= 0 ? '+' : '−'}${fiatText(dataset, Math.abs(m.net_gain_cents), m.network_bought_usdt_cents, m.network_bought_npr_cents)}`}
                       cls={moneyCls(m.net_gain_cents)} />
                   </div>
-                  <div className="mgrp">
-                    <div className="mgh">Downline {cur}</div>
-                    <Stat label="Direct inv." value={fiatText(dataset, m.direct_investment_cents, m.direct_bought_usdt_cents, m.direct_bought_npr_cents)}
+                </div>
+                <div className="nxgrp">
+                  <div className="mgh">Downline {cur}</div>
+                  <div className="nxpanel">
+                    <StatRow label="Direct inv." value={fiatText(dataset, m.direct_investment_cents, m.direct_bought_usdt_cents, m.direct_bought_npr_cents)}
                       cls={moneyCls(m.direct_investment_cents + (m.direct_bought_usdt_cents ?? 0) + (m.direct_bought_npr_cents ?? 0))} />
-                    <Stat label="Indirect inv." value={fiatText(dataset, m.indirect_investment_cents,
+                    <StatRow label="Indirect inv." value={fiatText(dataset, m.indirect_investment_cents,
                         (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0),
                         (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0))}
                       cls={moneyCls(m.indirect_investment_cents + (m.network_bought_usdt_cents ?? 0) - (m.direct_bought_usdt_cents ?? 0) + (m.network_bought_npr_cents ?? 0) - (m.direct_bought_npr_cents ?? 0))} />
-                    <Stat label="Network inv." value={fiatText(dataset, m.network_investment_cents, m.network_bought_usdt_cents, m.network_bought_npr_cents)}
+                    <StatRow label="Network inv." value={fiatText(dataset, m.network_investment_cents, m.network_bought_usdt_cents, m.network_bought_npr_cents)}
                       cls={moneyCls(m.network_investment_cents + (m.network_bought_usdt_cents ?? 0) + (m.network_bought_npr_cents ?? 0))} />
-                    <Stat label="Directs turnover" value={fiatText(dataset, m.directs_turnover_cents, m.directs_turnover_usdt_cents, m.directs_turnover_npr_cents)}
+                    <StatRow label="Directs turnover" value={fiatText(dataset, m.directs_turnover_cents, m.directs_turnover_usdt_cents, m.directs_turnover_npr_cents)}
                       cls={moneyCls(m.directs_turnover_cents + (m.directs_turnover_usdt_cents ?? 0) + (m.directs_turnover_npr_cents ?? 0))} />
                   </div>
-                </>
-              )}
-            </div>
+                </div>
+              </>
+            )}
             {isNexa && <NexaStats m={m} />}
           </div>
         ) : tab === 'orders' ? (

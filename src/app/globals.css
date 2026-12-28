@@ -595,6 +595,7 @@ details.adv .fgrid { margin-top: 8px; }
 
 /* row-wise stat rows (nexamarket extras) — label left, value right */
 .nxrows { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 4px; }
+.nxrows.mtop { margin-top: 10px; }
 .nxgrp .mgh { margin: 0 2px 6px; }
 .nxpanel {
   background: var(--panel); border: 1px solid var(--border);
