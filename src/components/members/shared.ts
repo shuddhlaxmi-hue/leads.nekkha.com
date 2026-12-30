@@ -25,6 +25,8 @@ export const VIEWS: { id: string; label: string; field?: string; seg?: string; a
   { id: 'zero_nothing', label: 'No Investment No Earn', field: 'joined', seg: 'zero_nothing', defDir: 'asc', hint: 'Na khud kuch kharida, na koi earning — bilkul inactive members.' },
   { id: 'earns_no_buy', label: 'Earns No Buy', field: 'nexainc', seg: 'earns_no_buy', hint: 'Referral income aa rahi hai lekin khud ne kabhi koi order nahi mara — sirf kamai, zero kharch.' },
   { id: 'bought_no_ref', label: 'Bought No Referral', field: 'inv', seg: 'bought_no_referral', hint: 'Khud kharida hai lekin referral income nahi aa rahi — buyer hai, earner nahi.' },
+  { id: 'powerup', label: 'PowerUp Earners', field: 'powerup', seg: 'powerup', hint: 'Referral PowerUp Level 1+ members — DRO/NRO qualified orders se level unlock kar chuke. Sabse high level upar.' },
+  { id: 'merchants', label: 'Fiat Merchants', field: 'powerup', seg: 'merchants', hint: 'Approved fiat merchants — ye community ke INR orders handle karte hain aur fiat withdrawal duty samhalte hain.' },
   { id: 'cross', label: 'In Both Platforms', seg: 'cross', hint: 'Ye member doosri platform pe bhi hai — NexaMarket wala NexaMine me, ya NexaMine wala NexaMarket me. Email ya phone se matched.' },
   { id: 'net_earners', label: 'Network Earners', field: 'earn_net', hint: 'Sort by: member ke POORE network me kitne log earn kar rahe hain — jinki network sabse zyada kamati hai wo upar.' },
   { id: 'dir_earners', label: 'Direct Ref. Earners', field: 'earn_dir', hint: 'Sort by: member ke DIRECT referrals me kitne log earn kar rahe hain — jinki direct team sabse zyada kamati hai wo upar.' },

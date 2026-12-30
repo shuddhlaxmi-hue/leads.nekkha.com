@@ -14,6 +14,8 @@ export const SEGMENTS = [
   { id: 'earns_no_buy', label: 'Earns Without Buying' },
   { id: 'bought_no_referral', label: 'Bought Without Referral Income' },
   { id: 'cross', label: 'Also In Other Platform' },
+  { id: 'powerup', label: 'PowerUp Level 1+' },
+  { id: 'merchants', label: 'Fiat Merchants' },
 ] as const;
 
 // Turnover vs own-investment ratios (all require investment > 0)
@@ -58,6 +60,9 @@ export const SORTS: Record<string, { label: string; field: string }> = {
   depth: { label: 'Network depth', field: 'subtree_depth' },
   joined: { label: 'Joined date', field: 'registered_at' },
   activated: { label: 'Activation date', field: 'activated_at' },
+  powerup: { label: 'PowerUp level', field: 'powerup_level' },
+  dro: { label: 'DRO orders', field: 'powerup_dro_count' },
+  nro: { label: 'NRO orders', field: 'powerup_nro_count' },
 };
 
 export type QueryParams = Record<string, string | undefined>;
@@ -135,6 +140,8 @@ export function buildFilter(dataset: DatasetId, p: QueryParams): Filter<Member> 
   if (seg === 'earns_no_buy') (f as Record<string, unknown>).earns_no_buy = true;
   if (seg === 'bought_no_referral') (f as Record<string, unknown>).bought_no_referral = true;
   // present in BOTH datasets — the matching field flips per collection
+  if (seg === 'powerup') op(f, 'powerup_level', { $gte: 1 });
+  if (seg === 'merchants') (f as Record<string, unknown>).is_merchant = true;
   if (seg === 'cross') {
     (f as Record<string, unknown>)[dataset === 'nexamarket' ? 'in_nexamine' : 'in_nexamarket'] = true;
   }

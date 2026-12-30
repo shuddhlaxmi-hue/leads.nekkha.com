@@ -130,6 +130,12 @@ export async function importNexaUsers(jsonPath, { uri = MONGODB_URI, tag = true 
     network_nexa_income: u.network_nexa_income,
     earns_no_buy: !!u.earns_no_buy,
     bought_no_referral: !!u.bought_no_referral,
+    // Referral PowerUp (additive export fields — absent on pre-M6 exports)
+    powerup_level: typeof u.powerup_level === 'number' ? u.powerup_level : 0,
+    powerup_dro_count: u.powerup_dro_count ?? 0,
+    powerup_nro_count: u.powerup_nro_count ?? 0,
+    is_merchant: !!u.is_merchant,
+    merchant_status: u.merchant_status ?? null,
     orders: ordersByUser.get(u.user_id) ?? [],
     in_nexamine: false, // recomputed below (and on every sync)
     synced_at: new Date(),

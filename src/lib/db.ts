@@ -113,6 +113,11 @@ export type Member = {
   network_nexa_income?: number;
   earns_no_buy?: boolean;
   bought_no_referral?: boolean;
+  powerup_level?: number;
+  powerup_dro_count?: number;
+  powerup_nro_count?: number;
+  is_merchant?: boolean;
+  merchant_status?: string | null;
   first_order_at?: Date | null;
   last_order_at?: Date | null;
   last_paid_order_at?: Date | null;

@@ -55,6 +55,17 @@ export function NexaStats({ m }: { m: Member }) {
         </div>
       </details>
       <details className="mgrp" open>
+        <summary className="mgh">PowerUp</summary>
+        <div className="mgrp-body">
+          <StatRow label="Level" value={`L${m.powerup_level ?? 0}${m.is_merchant ? ' 🏪' : ''}`} cls={cntCls(m.powerup_level ?? 0)}  hint={FIELD_HINTS['powerup_level']}/>
+          <StatRow label="DRO orders" value={String(m.powerup_dro_count ?? 0)} cls={cntCls(m.powerup_dro_count ?? 0)}  hint={FIELD_HINTS['powerup_dro']}/>
+          <StatRow label="NRO orders" value={String(m.powerup_nro_count ?? 0)} cls={cntCls(m.powerup_nro_count ?? 0)}  hint={FIELD_HINTS['powerup_nro']}/>
+          {m.is_merchant ? (
+            <StatRow label="Merchant" value={m.merchant_status ?? '—'} cls={m.merchant_status === 'APPROVED' ? 'pos' : 'neg'}  hint={FIELD_HINTS['merchant_status']}/>
+          ) : null}
+        </div>
+      </details>
+      <details className="mgrp" open>
         <summary className="mgh">Withdrawals</summary>
         <div className="mgrp-body">
           <StatRow label="Requests" value={String(m.wd_requests ?? 0)} cls={cntCls(m.wd_requests ?? 0)}  hint={FIELD_HINTS['wd_requests']}/>
