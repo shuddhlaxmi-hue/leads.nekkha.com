@@ -205,7 +205,7 @@ Each member's `turnover_cents` is **already cumulative over their whole subtree*
 
 ### Metric semantics — nexamarket mapping
 
-`investment_cents` = own bought **INR** (per-currency fields keep NPR/USDT/USDC); `turnover_cents` = own + network INR bought (still cumulative — never sum); `activated_at` = first paid order date; "earners" = members with referral income > 0 (fiat + NEXA); "investors" = buyers. All nexa_* fields are raw NEXA integers; all *_cents fields are fiat cents; `₹` prefix for INR, `NPR`/`USDT` spelled out.
+`investment_cents` = own bought **INR** (per-currency fields keep NPR/USDT/USDC); `turnover_cents` = own + network INR bought (still cumulative — never sum); `activated_at` = first paid order date; "earners" = members with referral income > 0 (fiat + NEXA); "investors" = buyers. All nexa_* fields are raw NEXA integers; all *_cents fields are fiat cents; `₹` prefix for INR, `NPR`/`USDT` spelled out. PowerUp extras: `powerup_level` (0–5), `powerup_dro_count`/`powerup_nro_count` (qualified-order counts), `is_merchant`/`merchant_status` — additive export fields, default 0/false on pre-powerup exports; `seg=powerup` (L1+) and `seg=merchants` segments.
 
 ### Known-good numbers (sanity check after any data/query change)
 
